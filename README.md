@@ -84,7 +84,7 @@ Contoh tautan langsung untuk demo:
 | `scripts/download_data.py` | Unduh katalog dengan verifikasi checksum |
 | `scripts/screenshots.sh` | Mengambil ulang screenshot di `docs/screenshots/` dengan Chrome headless (macOS), gerak dimatikan supaya kartu tertangkap di posisi akhir |
 | `koleksi/` | Ekspor koleksi Board in the City, 6 Desember 2026 |
-| `tests/` | 92 tes `pytest` dengan fixture kecil berisi baris asli, tanpa membutuhkan `data/` |
+| `tests/` | 93 tes `pytest` dengan fixture kecil berisi baris asli, tanpa membutuhkan `data/` |
 
 ## Hasil uji
 
@@ -97,18 +97,18 @@ platform darwin -- Python 3.12.16, pytest-8.3.5, pluggy-1.7.0
 rootdir: <folder proyek>
 configfile: pytest.ini
 testpaths: tests
-collected 92 items
+collected 93 items
 
-tests/test_app.py ................................                       [ 34%]
-tests/test_catalog.py .............                                      [ 48%]
+tests/test_app.py .................................                      [ 35%]
+tests/test_catalog.py .............                                      [ 49%]
 tests/test_download_data.py ..                                           [ 51%]
-tests/test_koleksi.py ......                                             [ 57%]
+tests/test_koleksi.py ......                                             [ 58%]
 tests/test_recommender.py .......................................        [100%]
 
-============================== 92 passed in 0.90s ==============================
+============================== 93 passed in 0.90s ==============================
 ```
 
-Dengan Python 3.9.6 dan `requirements.txt` yang sama: `92 passed in 1.22s`.
+Dengan Python 3.9.6 dan `requirements.txt` yang sama: `93 passed in 1.21s`.
 
 Tes mencakup skenario utama dan seluruh uji tambahan di brief: batas pemain inklusif, data kosong dan batas sebagian, durasi terbalik, semi-kooperatif yang tidak dihitung kooperatif, utilitas, pelonggaran satu, dua, dan tiga syarat beserta minimalitasnya, saran waktu persis, game dipakai, alternatif, kritik, penjelasan per game, pencarian judul, validasi (status 400), 404, identitas halaman, dan pesan saat data belum diunduh.
 
