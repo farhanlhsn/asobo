@@ -6,7 +6,6 @@
 %   pdflatex laporan.tex          (juga didukung)
 % Di Overleaf: unggah isi folder docs/laporan, compiler apa pun.
 %
-% Sebelum dikumpulkan: isi nama kelompok dan anggota di halaman sampul (cari "[nama").
 
 \documentclass[12pt,a4paper]{article}
 
@@ -38,7 +37,12 @@
 \usepackage{tabularx}
 \usepackage{array}
 \usepackage{float}
-\usepackage{placeins}
+\usepackage[section]{placeins}
+% Gambar dan tabel tidak boleh melewati subbab tempat ia dibahas.
+\makeatletter
+\let\asobo@subsection\subsection
+\renewcommand{\subsection}{\FloatBarrier\asobo@subsection}
+\makeatother
 \usepackage[font=small,labelfont=bf]{caption}
 \usepackage{subcaption}
 \usepackage{enumitem}
@@ -98,15 +102,17 @@
   \vspace{0.6cm}
   {\itshape\color{inkdim} ``Ratusan kotak di rak. Satu yang pas untuk mejamu.''\par}
   \vfill
-  {\large Disusun oleh Kelompok [nama kelompok]\par}
+  {\large Disusun oleh\par}
   \vspace{0.5cm}
   \begin{tabular}{l l}
     \toprule
     \textbf{Nama} & \textbf{NIM} \\
     \midrule
+    Reyhan Agra Syihab & 103012330066 \\
     Muhammad Farhan Al Hasan & 103012330007 \\
-    {[nama anggota]} & {[NIM]} \\
-    {[nama anggota]} & {[NIM]} \\
+    M Hafid Ramadhan & 103012330194 \\
+    Raja Hanif Shirvani & 103012300315 \\
+    Athallah Zacky Maulana & 103012330271 \\
     \bottomrule
   \end{tabular}\par
   \vspace{0.8cm}
@@ -173,7 +179,7 @@ Board in the City memublikasikan koleksinya di BoardGameGeek (BGG) dan menautkan
 
 Pengguna yang kami bayangkan adalah pengunjung yang memindai kode QR di meja dan membuka aplikasi di ponsel. Sepanjang laporan kami memakai satu skenario: empat teman duduk di Board in the City, anggota termuda berumur 10 tahun, waktu mereka 45 menit, dan mereka lebih suka bermain bersama melawan permainan (kooperatif). Mereka mengisi lima isian pada Tabel~\ref{tab:isian}, lalu menekan \textbf{Cari permainan}.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
   \centering
   \caption{Lima isian formulir}
   \label{tab:isian}
@@ -195,6 +201,8 @@ Pengguna yang kami bayangkan adalah pengunjung yang memindai kode QR di meja dan
 \section{Data dan Pra-pemrosesan}
 % ====================================================================
 
+Sebelum aturan dirancang, kami perlu tahu data apa yang tersedia dan seberapa lengkap isinya. Bab ini membahas kedua sumber data, masalah yang kami temukan di dalamnya, dan cara kami menanganinya.
+
 \subsection{Sumber Data}
 
 Katalog permainan berasal dari data BGG yang dibagikan proyek TidyTuesday pada Januari 2022 \cite{tidytuesday}. Data ini terdiri atas dua file: \kode{details.csv} berisi atribut permainan seperti jumlah pemain, durasi, usia minimum, mekanik, dan kategori, sedangkan \kode{ratings.csv} berisi rating, jumlah penilai, dan thumbnail. Keduanya kami gabungkan berdasarkan ID menjadi katalog 21.631 permainan.
@@ -205,7 +213,7 @@ Koleksi kafe diekspor dari profil BGG Board in the City pada 6 Desember 2026 \ci
 
 Sebelum menulis aturan, kami memeriksa isi katalog. Masalah terbesar adalah nilai nol pada kolom angka, yang di data ini berarti ``tidak diisi'', bukan nol sungguhan. Tabel~\ref{tab:profil} merangkum temuan yang memengaruhi aturan beserta perlakuannya. File asli tidak diubah; semua perlakuan dilakukan saat data dimuat.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
   \centering
   \caption{Temuan pada katalog yang memengaruhi aturan}
   \label{tab:profil}
@@ -224,12 +232,13 @@ Sebelum menulis aturan, kami memeriksa isi katalog. Masalah terbesar adalah nila
 \end{table}
 
 \subsection{Data Kosong Tanpa Imputasi}
+\label{sec:kosong}
 
-Secara keseluruhan, 1.968 permainan (9,1\% katalog) punya minimal satu atribut syarat yang kosong. Mengisinya dengan median atau rata-rata memang mudah, tetapi kami memutuskan tidak melakukannya. Permainan dengan data kosong umumnya kurang populer, dengan median 56 penilai dibanding 139 pada permainan yang datanya lengkap. Ketika semua nilai kosong kami anggap lolos, sepuluh teratas hanya berubah di 2 dari 12 skenario uji, dan kedua permainan yang masuk (Chess dan Eat Poop You Cat) memang tidak punya angka resmi. Imputasi juga akan membuat sistem menulis alasan seperti ``estimasi 15 menit'' untuk catur, padahal angka itu tidak pernah ada.
+Secara keseluruhan, 1.968 permainan (9,1\% katalog) punya minimal satu atribut syarat yang kosong. Mengisinya dengan median atau rata-rata memang mudah, tetapi kami memutuskan tidak melakukannya. Permainan dengan data kosong umumnya kurang populer, dengan median 56 penilai dibanding 139 pada permainan yang datanya lengkap. Dampaknya kami ukur dengan skrip simulasi yang menjalankan aturan pada data asli untuk 12 skenario pencarian. Ketika semua nilai kosong dianggap lolos, sepuluh teratas hanya berubah di 2 skenario, dan kedua permainan yang masuk (Chess dan Eat Poop You Cat) memang tidak punya angka resmi. Imputasi juga akan membuat sistem menulis alasan seperti ``estimasi 15 menit'' untuk catur, padahal angka itu tidak pernah ada.
 
 Sebagai gantinya, setiap syarat jumlah pemain, usia, dan durasi punya tiga keadaan: \textit{terpenuhi}, \textit{tidak terpenuhi}, atau \textit{belum diketahui} (Tabel~\ref{tab:keadaan}). Satu syarat yang tidak terpenuhi cukup untuk menggugurkan permainan. Permainan baru tampil sebagai kartu jika semua syaratnya terpenuhi, sedangkan permainan yang tidak melanggar syarat apa pun tetapi masih punya keadaan belum diketahui hanya dihitung dalam catatan ``mungkin cocok''. Pembedaan ini sejalan dengan konsep \textit{certain answers} dan \textit{possible answers} pada basis data dengan informasi tidak lengkap \cite{imielinski1984}.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
   \centering
   \caption{Tiga keadaan per syarat}
   \label{tab:keadaan}
@@ -251,7 +260,7 @@ BattleTech menunjukkan kenapa aturan batas sebagian diperlukan. Di katalog, kapa
 
 Kami juga ingin tahu apakah data kosong bisa dilengkapi dari BGG. Tiga permainan dengan data kosong yang paling populer kami periksa manual pada 6 Desember 2026 (Tabel~\ref{tab:sampel}). Tiga dari empat nilai kosong ternyata memang tidak diberikan penerbit, sehingga mengambil ulang dari BGG tidak akan banyak membantu. Mengkurasi semua permainan yang datanya bolong secara manual kami perkirakan butuh sekitar 131 jam (1.968 permainan $\times$ 4 menit). Masalah ini dikenal sebagai \textit{knowledge acquisition bottleneck}: pengetahuan yang dibutuhkan sistem berbasis pengetahuan mahal untuk dikumpulkan dan dirawat.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
   \centering
   \caption{Uji sampel atribut kosong ke BoardGameGeek}
   \label{tab:sampel}
@@ -273,6 +282,8 @@ Kami juga ingin tahu apakah data kosong bisa dilengkapi dari BGG. Tiga permainan
 \section{Representasi Pengetahuan dan Metode}
 % ====================================================================
 
+Setelah data siap, langkah berikutnya adalah menyusun pengetahuan yang dipakai sistem untuk memilih, mengurutkan, dan menjelaskan permainan.
+
 \subsection{Lapisan Pengetahuan}
 
 Pengetahuan Asobō kami susun dalam enam lapis, dari fakta mentah sampai aturan yang memperbaiki hasil. Aturan pemetaan, bobot, rentang isian, dan arah kritik disimpan sebagai data di satu file (\kode{knowledge.py}) supaya mudah diperiksa dan diubah tanpa menyentuh logika program.
@@ -286,11 +297,14 @@ Pengetahuan Asobō kami susun dalam enam lapis, dari fakta mentah sampai aturan 
   \item \textbf{Kemiripan antarproduk}: dasar alternatif serupa dan kritik.
 \end{enumerate}
 
+Lapis pertama dan kedua sudah dibahas di Bab~2 dan~3. Subbab~\ref{sec:aturan} dan~\ref{sec:skor} membahas lapis ketiga dan keempat, Subbab~\ref{sec:relaksasi} lapis kelima, dan Subbab~\ref{sec:kritik} lapis keenam. Subbab~\ref{sec:penjelasan} kemudian menjelaskan bagaimana keputusan dari lapis-lapis itu ditunjukkan kepada pengguna.
+
 \subsection{Aturan per Masukan}
+\label{sec:aturan}
 
 Tabel~\ref{tab:aturan} adalah tabel aturan lengkap. Batas pemain bersifat inklusif, dan semua masukan divalidasi di server: nilai di luar rentang ditolak dengan pesan di dekat isian yang salah. Gambar~\ref{fig:alur} menunjukkan bagaimana aturan-aturan ini dirangkai.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
   \centering
   \caption{Aturan per masukan}
   \label{tab:aturan}
@@ -315,7 +329,7 @@ Tabel~\ref{tab:aturan} adalah tabel aturan lengkap. Batas pemain bersifat inklus
   \end{tabularx}
 \end{table}
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
   \centering
   \begin{tikzpicture}[
       font=\small,
@@ -346,15 +360,16 @@ Tabel~\ref{tab:aturan} adalah tabel aturan lengkap. Batas pemain bersifat inklus
 \end{figure}
 
 \subsection{Pengurutan dengan Skor Utilitas}
+\label{sec:skor}
 
 Kandidat yang lolos diurutkan menurut rating Bayes BGG (\kode{bayes\_average}). Rating ini ditarik ke rata-rata jika penilainya sedikit, sehingga permainan yang baru dinilai segelintir orang tidak langsung naik ke atas. Untuk pilihan \textit{Lebih suka kooperatif}, permainan kooperatif mendapat tambahan skor:
 \begin{equation}
   \mathrm{skor}(g) = \mathrm{bayes}(g) + 0{,}3 \cdot [\,\text{cara} = \text{lebih} \;\wedge\; g \text{ kooperatif}\,]
 \end{equation}
 
-Nilai bonusnya kami tentukan dengan simulasi (Tabel~\ref{tab:bobot}). Bonus 1,0 ternyata membuat sepuluh teratas sama persis dengan mode \textit{Wajib}, sehingga pilihan ``lebih suka'' kehilangan artinya. Bonus 0,3 menghasilkan campuran di kedua konteks: permainan kooperatif naik, tetapi permainan non-kooperatif dengan rating jauh lebih tinggi tetap muncul. Jika skornya sama, urutan ditentukan rating, judul, lalu ID, supaya hasilnya selalu sama saat pengguna kembali ke halaman sebelumnya.
+Nilai bonusnya kami tentukan dengan skrip simulasi yang sama seperti di Subbab~\ref{sec:kosong} (Tabel~\ref{tab:bobot}). Bonus 1,0 ternyata membuat sepuluh teratas sama persis dengan mode \textit{Wajib}, sehingga pilihan ``lebih suka'' kehilangan artinya. Bonus 0,3 menghasilkan campuran di kedua konteks: permainan kooperatif naik, tetapi permainan non-kooperatif dengan rating jauh lebih tinggi tetap muncul. Jika skornya sama, urutan ditentukan rating, judul, lalu ID, supaya hasilnya selalu sama saat pengguna kembali ke halaman sebelumnya.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
   \centering
   \caption{Jumlah permainan kooperatif di 10 teratas (4 pemain, usia 10, 45 menit)}
   \label{tab:bobot}
@@ -379,6 +394,7 @@ Halaman yang hanya berkata ``tidak ada hasil'' tidak membantu kelompok yang suda
 Karena paling banyak hanya ada tiga syarat, semua kombinasinya, paling banyak tujuh, cukup dicoba satu per satu, mulai dari satu syarat, lalu dua, lalu tiga. Kombinasi yang memuat kombinasi lain yang sudah berhasil dilewati, sehingga yang tersisa hanya pelonggaran minimal. Setiap saran ditampilkan sebagai tautan beserta jumlah hasilnya dan tidak diterapkan otomatis.
 
 \subsection{Alternatif Serupa dan Kritik}
+\label{sec:kritik}
 
 Halaman detail menampilkan sampai tiga alternatif, yang berguna ketika permainan incaran sedang dipakai. Permainan yang dibuka menjadi kasus acuan, lalu kandidat diurutkan menurut kemiripan label mekanik dan kategorinya dengan indeks Jaccard \cite{smyth2007}:
 \begin{equation}
@@ -388,7 +404,7 @@ dengan $A$ dan $B$ adalah himpunan label kedua permainan. Kandidat tetap harus l
 
 Di bawah alternatif ada tombol kritik ``Mirip ini, tetapi\ldots'' dengan empat arah (Tabel~\ref{tab:kritik}), mengikuti pola \textit{critiquing} \cite{chenpu2012}. Kandidatnya sama dengan alternatif ditambah syarat kritik, dan tombol hanya muncul jika kritik itu punya hasil. Permainan dari hasil kritik bisa dibuka lalu dikritik lagi.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
   \centering
   \caption{Arah kritik}
   \label{tab:kritik}
@@ -406,6 +422,7 @@ Di bawah alternatif ada tombol kritik ``Mirip ini, tetapi\ldots'' dengan empat a
 \end{table}
 
 \subsection{Penjelasan per Permainan}
+\label{sec:penjelasan}
 
 Pengunjung yang melihat sebuah kotak di rak wajar bertanya kenapa permainan itu tidak direkomendasikan. Bagian \textit{Kecocokan dengan pencarianmu} di halaman detail menjawab pertanyaan ini untuk permainan apa pun, termasuk yang tidak lolos. Setiap baris memuat syarat, nilai permainan, nilai pencarian, dan status yang ditulis sebagai teks, bukan hanya warna. Di atasnya ada satu kalimat kesimpulan, misalnya ``Tidak muncul karena \ldots'', ``Mungkin cocok, tetapi data \ldots{} belum tersedia'', atau ``Cocok, peringkat ke-$N$ dari $M$''. Penjelasan yang bisa diperiksa sendiri oleh pengguna seperti ini disebut \textit{scrutability} \cite{tintarev2007}.
 
@@ -413,7 +430,7 @@ Pengunjung yang melihat sebuah kotak di rak wajar bertanya kenapa permainan itu 
 
 Metode di atas kami ambil dari literatur, sedangkan nilai spesifiknya, seperti bobot 0,3, isi pemetaan suasana, dan syarat yang boleh ditawar, adalah keputusan kelompok yang kami uji dengan simulasi dan label rak. Tabel~\ref{tab:literatur} merangkum keduanya.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
   \centering
   \caption{Dasar literatur dan keputusan kelompok}
   \label{tab:literatur}
@@ -441,11 +458,13 @@ Metode di atas kami ambil dari literatur, sedangkan nilai spesifiknya, seperti b
 % urutan pengerjaan, kendala yang ditemui, dan pembagian tugas antaranggota. Bagian ini
 % harus ditulis dari pengalaman kelompok sendiri.
 
+Bab ini memperlihatkan bagaimana metode di Bab~4 terlihat dari sisi pengguna. Kami mengikuti skenario di Subbab~\ref{sec:skenario} dari pencarian pertama sampai halaman detail, lalu menutup dengan contoh hasil kosong dan tampilan ponsel.
+
 \subsection{Teknologi}
 
 Aplikasi ditulis dalam Python dengan Flask untuk rute dan formulir, Jinja untuk HTML, dan pandas untuk membaca data. Tidak ada tahap pelatihan model; seluruh rekomendasi dihitung saat permintaan masuk. Pembagian kodenya ditunjukkan pada Tabel~\ref{tab:kode}. Semua keadaan pencarian, termasuk daftar permainan yang ditandai sedang dipakai, disimpan di URL, sehingga tombol kembali dan tautan langsung selalu memulihkan hasil yang sama.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
   \centering
   \caption{Pembagian kode}
   \label{tab:kode}
@@ -467,16 +486,16 @@ Aplikasi ditulis dalam Python dengan Flask untuk rute dan formulir, Jinja untuk 
 
 Untuk skenario di Subbab~\ref{sec:skenario}, sistem menemukan 303 permainan yang cocok dari koleksi kafe dan mencatat 9 permainan lain yang mungkin cocok (Gambar~\ref{fig:hasil}). Setiap kartu menampilkan kapasitas, durasi, usia minimum, alasan, dan label rak jika ada.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.92\linewidth]{hasil-lebih-suka.png}
+  \includegraphics[width=0.75\linewidth]{hasil-lebih-suka.png}
   \caption{Formulir dan hasil untuk skenario utama}
   \label{fig:hasil}
 \end{figure}
 
 Pengaruh bobot kooperatif terlihat jelas saat cara bermain diganti (Gambar~\ref{fig:banding} dan Tabel~\ref{tab:banding}). Dengan pilihan \textit{Lebih suka kooperatif}, Pandemic naik dari peringkat 5 ke 2, Just One dari 8 ke 3, dan Mysterium masuk sepuluh besar, sementara Azul dan 7 Wonders tetap bertahan.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
   \centering
   \begin{subfigure}[t]{0.48\linewidth}
     \centering
@@ -492,7 +511,7 @@ Pengaruh bobot kooperatif terlihat jelas saat cara bermain diganti (Gambar~\ref{
   \label{fig:banding}
 \end{figure}
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
   \centering
   \caption{Sepuluh teratas untuk dua cara bermain (kooperatif ditandai *)}
   \label{tab:banding}
@@ -519,9 +538,9 @@ Pengaruh bobot kooperatif terlihat jelas saat cara bermain diganti (Gambar~\ref{
 
 Jika permainan pilihan sedang dimainkan meja lain, pengunjung cukup menekan \textbf{Sedang dipakai}. Permainan itu disembunyikan, tidak dihitung, dan tidak dijadikan alternatif, lalu daftar terisi dari peringkat berikutnya tanpa memuat ulang halaman. Pada Gambar~\ref{fig:dipakai}, lima permainan teratas ditandai sehingga tersisa 298 dan 7 Wonders naik ke posisi pertama. Tanda ini bisa dibatalkan satu per satu atau sekaligus.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.8\linewidth]{sedang-dipakai.png}
+  \includegraphics[width=0.72\linewidth]{sedang-dipakai.png}
   \caption{Lima permainan teratas ditandai sedang dipakai}
   \label{fig:dipakai}
 \end{figure}
@@ -530,9 +549,9 @@ Jika permainan pilihan sedang dimainkan meja lain, pengunjung cukup menekan \tex
 
 Halaman detail Pandemic (Gambar~\ref{fig:detail}) menyimpulkan ``Cocok, peringkat ke-2 dari 303''. Alternatifnya adalah Forbidden Island, Ghosts Love Candy, dan Kim-Joy's Magic Bakery. Jika 45 menit terasa mepet, tombol \textbf{Lebih singkat} memberi Forbidden Island, Kim-Joy's Magic Bakery, dan Norsaga, dengan alasan seperti ``30 menit (Pandemic 45 menit)''. Tombol \textit{Kooperatif} tidak muncul karena Pandemic sudah kooperatif.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
   \centering
-  \includegraphics[height=0.62\textheight]{detail-kritik.png}
+  \includegraphics[height=0.45\textheight]{detail-kritik.png}
   \caption{Detail Pandemic: kecocokan per syarat, alternatif serupa, dan hasil kritik Lebih singkat}
   \label{fig:detail}
 \end{figure}
@@ -541,20 +560,20 @@ Halaman detail Pandemic (Gambar~\ref{fig:detail}) menyimpulkan ``Cocok, peringka
 
 Catan ada di rak kafe tetapi tidak ada di hasil. Pengunjung yang penasaran bisa mengetik ``catan'' di kotak \textit{Kenapa game tertentu tidak muncul?}, lalu membuka detailnya. Sistem menjawab: ``Tidak muncul karena durasi 60--120 menit melebihi waktu kalian 45 menit'' (Gambar~\ref{fig:catan}). Dengan cara yang sama, Codenames ternyata gugur karena usia minimumnya 14 tahun.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.8\linewidth]{kenapa-catan.png}
-  \caption{Penjelasan kenapa Catan tidak muncul}
+  \includegraphics[width=0.72\linewidth]{kenapa-catan.png}
+  \caption{Kecocokan Catan dengan pencarian skenario utama}
   \label{fig:catan}
 \end{figure}
 
 \subsection{Hasil Kosong}
 
-Gambar~\ref{fig:kosong} memperlihatkan pencarian untuk enam pemain, usia termuda 10 tahun, 30 menit, wajib kooperatif, dan suasana keluarga. Tidak ada permainan yang lolos, sehingga sistem menawarkan dua pelonggaran minimal (Subbab~\ref{sec:relaksasi}): beralih ke \textit{Lebih suka kooperatif} (13 permainan) atau mengubah suasana ke \textit{Bebas} (7 permainan). Saran waktu tidak muncul karena menaikkan waktu sampai 600 menit pun tidak menolong.
+Skenario utama selalu punya hasil, jadi untuk memperlihatkan pelonggaran kami memakai pencarian lain: enam pemain, usia termuda 10 tahun, 30 menit, wajib kooperatif, dan suasana keluarga (Gambar~\ref{fig:kosong}). Tidak ada permainan yang lolos, sehingga sistem menawarkan dua pelonggaran minimal (Subbab~\ref{sec:relaksasi}): beralih ke \textit{Lebih suka kooperatif} (13 permainan) atau mengubah suasana ke \textit{Bebas} (7 permainan). Saran waktu tidak muncul karena menaikkan waktu sampai 600 menit pun tidak menolong.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
   \centering
-  \includegraphics[width=0.92\linewidth]{hasil-kosong.png}
+  \includegraphics[width=0.75\linewidth]{hasil-kosong.png}
   \caption{Hasil kosong dengan saran pelonggaran}
   \label{fig:kosong}
 \end{figure}
@@ -563,9 +582,9 @@ Gambar~\ref{fig:kosong} memperlihatkan pencarian untuk enam pemain, usia termuda
 
 Gambar~\ref{fig:ponsel} menunjukkan tampilan di ponsel. Kartu tersusun satu kolom dan hasil ditampilkan sebelum formulir, sehingga setelah mencari, pengunjung langsung melihat rekomendasinya tanpa menggulir melewati isian.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
   \centering
-  \includegraphics[height=0.55\textheight]{ponsel.png}
+  \includegraphics[height=0.4\textheight]{ponsel.png}
   \caption{Tampilan ponsel (lebar 390 piksel)}
   \label{fig:ponsel}
 \end{figure}
@@ -575,11 +594,13 @@ Gambar~\ref{fig:ponsel} menunjukkan tampilan di ponsel. Kartu tersusun satu kolo
 \section{Pengujian dan Evaluasi}
 % ====================================================================
 
+Kami menguji Asobō dengan tiga cara: tes otomatis untuk setiap aturan, perbandingan dengan hasil simulasi memakai data penuh, dan perbandingan dengan label rak buatan staf kafe.
+
 \subsection{Pengujian Otomatis}
 
 Kami menulis 93 tes dengan \kode{pytest} (Tabel~\ref{tab:pytest}). Tes memakai potongan kecil baris asli dari katalog dan koleksi, sehingga bisa dijalankan tanpa mengunduh data penuh. Semua tes lulus di Python 3.12 dan 3.9. Sebagian besar tes menguji kasus tepi yang ditemukan saat memeriksa data di Bab~3, seperti batas pemain yang hanya diketahui satu sisi, durasi terbalik, dan permainan semi-kooperatif.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
   \centering
   \caption{Tes \kode{pytest} per file}
   \label{tab:pytest}
@@ -600,10 +621,11 @@ Kami menulis 93 tes dengan \kode{pytest} (Tabel~\ref{tab:pytest}). Tes memakai p
 \end{table}
 
 \subsection{Verifikasi dengan Data Penuh}
+\label{sec:verifikasi}
 
-Sebelum aplikasi dibuat, kami menghitung hasil yang seharusnya keluar untuk 21 skenario dengan skrip analisis terpisah. Setelah aplikasi selesai, kami menjalankannya dengan katalog penuh dan koleksi kafe lalu membandingkan hasilnya, dan ke-21 skenario sama persis. Skenario yang dibahas di Bab~5 termasuk di dalamnya. Tabel~\ref{tab:verifikasi} memuat skenario lain yang belum dibahas, sedangkan daftar lengkapnya ada di README. Kami juga memeriksa langsung di browser, antara lain tombol kembali, pembatalan tanda sedang dipakai, dan tampilan pada layar selebar 375 piksel.
+Sebelum aplikasi dibuat, kami memakai skrip simulasi yang sama untuk menghitung hasil yang seharusnya keluar pada 21 skenario. Setelah aplikasi selesai, kami menjalankannya dengan katalog penuh dan koleksi kafe lalu membandingkan hasilnya, dan ke-21 skenario sama persis. Skenario yang dibahas di Bab~5 termasuk di dalamnya. Tabel~\ref{tab:verifikasi} memuat skenario lain yang belum dibahas, sedangkan daftar lengkapnya ada di README. Kami juga memeriksa langsung di browser, antara lain tombol kembali, pembatalan tanda sedang dipakai, dan tampilan pada layar selebar 375 piksel.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
   \centering
   \caption{Skenario verifikasi lain (koleksi kafe, kecuali disebutkan)}
   \label{tab:verifikasi}
@@ -630,7 +652,7 @@ Sebelum aplikasi dibuat, kami menghitung hasil yang seharusnya keluar untuk 21 s
 
 Label rak ditulis oleh staf kafe, jadi bisa dipakai sebagai pembanding dari orang yang paham koleksinya. Tabel~\ref{tab:rak} membandingkan label rak dengan aturan kami. Angka ini menunjukkan seberapa sejalan dua cara mengelompokkan permainan, bukan akurasi rekomendasi, dan tidak mengukur kepuasan pengunjung.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
   \centering
   \caption{Kecocokan aturan dengan label rak kafe}
   \label{tab:rak}
