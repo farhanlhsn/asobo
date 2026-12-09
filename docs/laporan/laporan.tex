@@ -1,0 +1,734 @@
+% Laporan Tugas Besar 2 Sistem Rekomendasi: Asobō
+%
+% Kompilasi (dari folder docs/laporan):
+%   tectonic laporan.tex          (disarankan, mengunduh paket otomatis)
+%   xelatex laporan.tex           (jalankan dua kali untuk daftar isi)
+%   pdflatex laporan.tex          (juga didukung)
+% Di Overleaf: unggah isi folder docs/laporan, compiler apa pun.
+%
+% Sebelum dikumpulkan: isi nama kelompok dan anggota di halaman sampul (cari "[nama").
+
+\documentclass[12pt,a4paper]{article}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+  \usepackage{tgtermes}
+\else
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[
+    Extension = .otf,
+    UprightFont = *-regular,
+    BoldFont = *-bold,
+    ItalicFont = *-italic,
+    BoldItalicFont = *-bolditalic]
+\fi
+\usepackage[indonesian]{babel}
+\addto\captionsindonesian{\renewcommand{\refname}{Daftar Pustaka}}
+
+\usepackage[left=3cm,right=2.5cm,top=2.5cm,bottom=2.5cm,headheight=15pt]{geometry}
+\usepackage{setspace}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{tocloft}
+\setlength{\cftbeforesecskip}{0.45em}
+\renewcommand{\cfttoctitlefont}{\Large\bfseries}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+
+% Warna dari tampilan aplikasi ("Meja malam").
+\definecolor{felt}{HTML}{1C3E2E}
+\definecolor{feltlight}{HTML}{E4ECE6}
+\definecolor{lamp}{HTML}{D99C37}
+\definecolor{card}{HTML}{F4EDDC}
+\definecolor{ink}{HTML}{1E1A12}
+\definecolor{inkdim}{HTML}{5C5341}
+
+\graphicspath{{gambar/}}
+\onehalfspacing
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+\setlist{itemsep=0.15em, topsep=0.3em}
+\renewcommand{\arraystretch}{1.25}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcommand{\kode}[1]{\texttt{\small #1}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{inkdim}Asobō}
+\fancyhead[R]{\small\color{inkdim}Laporan Tugas Besar 2 Sistem Rekomendasi}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\hypersetup{
+  pdftitle={Asobō: Sistem Rekomendasi Board Game Berbasis Pengetahuan untuk Pengunjung Kafe},
+  pdfsubject={Laporan Tugas Besar 2 Sistem Rekomendasi},
+}
+
+\begin{document}
+
+% ====================================================================
+% SAMPUL
+% ====================================================================
+\pagenumbering{Alph}
+\begin{titlepage}
+  \centering
+  \vspace*{1.2cm}
+  \includegraphics[width=7cm]{wordmark.png}\par
+  \vspace{1.4cm}
+  {\LARGE\bfseries Sistem Rekomendasi Board Game\\[0.2em] Berbasis Pengetahuan untuk Pengunjung Kafe\par}
+  \vspace{0.8cm}
+  {\large Laporan Tugas Besar 2\\ Mata Kuliah Sistem Rekomendasi\par}
+  \vspace{0.6cm}
+  {\itshape\color{inkdim} ``Ratusan kotak di rak. Satu yang pas untuk mejamu.''\par}
+  \vfill
+  {\large Disusun oleh Kelompok [nama kelompok]\par}
+  \vspace{0.5cm}
+  \begin{tabular}{l l}
+    \toprule
+    \textbf{Nama} & \textbf{NIM} \\
+    \midrule
+    Muhammad Farhan Al Hasan & 103012330007 \\
+    {[nama anggota]} & {[NIM]} \\
+    {[nama anggota]} & {[NIM]} \\
+    \bottomrule
+  \end{tabular}\par
+  \vspace{0.8cm}
+  Kelas BS1IF-47-GAB02\par
+  \vspace{0.3cm}
+  Kode sumber: \url{https://github.com/farhanlhsn/asobo}\par
+  \vspace{1cm}
+  {\large Desember 2026\par}
+\end{titlepage}
+\pagenumbering{roman}
+
+% ====================================================================
+% RINGKASAN DAN DAFTAR ISI
+% ====================================================================
+\section*{Ringkasan}
+\addcontentsline{toc}{section}{Ringkasan}
+
+Memilih permainan di kafe board game sering memakan waktu lebih lama daripada yang seharusnya. Kelompok pengunjung punya batasan yang tidak bisa ditawar, yaitu jumlah orang, usia anggota termuda, dan waktu, tetapi rak kafe tidak disusun menurut batasan itu. Kami membangun Asobō, sistem rekomendasi berbasis pengetahuan (\textit{constraint-based}) yang menerjemahkan lima isian tentang kelompok menjadi aturan atas atribut permainan. Studi kasusnya adalah koleksi kafe Board in the City yang diekspor dari BoardGameGeek, dengan fakta permainan dari katalog BoardGameGeek Januari 2022.
+
+Selain menyaring dan mengurutkan, sistem menyebut alasan setiap rekomendasi, memisahkan permainan yang pasti cocok dari yang datanya belum lengkap, menyarankan syarat yang bisa dilonggarkan saat hasil kosong, dan menjelaskan kenapa sebuah permainan tidak muncul. Aplikasi lulus 93 tes otomatis, hasilnya sama dengan simulasi awal di semua skenario verifikasi, dan aturan kooperatifnya cocok dengan 79\% permainan yang diletakkan staf di rak Co-op.
+
+\newpage
+{\singlespacing\setlength{\parskip}{0pt}\tableofcontents}
+\newpage
+\pagenumbering{arabic}
+
+% ====================================================================
+\section{Pendahuluan}
+% ====================================================================
+
+\subsection{Latar Belakang}
+
+Kafe board game menjual pengalaman bermain, bukan kotak permainannya. Pengunjung datang berkelompok, memilih satu permainan dari rak, lalu memainkannya di meja selama waktu yang mereka punya. Board in the City, kafe di Inggris yang kami jadikan studi kasus, memiliki 944 judul board game. Sebagian raknya diurutkan menurut abjad, sehingga kelompok yang mencari permainan untuk empat orang dengan waktu 45 menit tetap harus mengambil kotak satu per satu dan membaca keterangannya.
+
+Kebutuhan kelompok seperti ini bersifat keras. Permainan untuk dua sampai empat orang tidak bisa dimainkan berlima, dan permainan 90 menit tidak akan selesai dalam 45 menit. Pengunjung juga umumnya tidak punya riwayat rating di sistem kafe, apalagi riwayat yang cukup untuk \textit{collaborative filtering}. Karena itu kami memakai pendekatan berbasis pengetahuan, khususnya \textit{constraint-based recommender}: pengguna menyatakan kebutuhannya secara langsung, lalu kebutuhan itu dicocokkan dengan pengetahuan eksplisit tentang produk melalui aturan \cite{felfernig2008,felfernig-handbook}. Karena setiap hasil berasal dari aturan, sistem juga bisa menunjukkan alasannya.
+
+\subsection{Rumusan Masalah}
+
+\begin{enumerate}
+  \item Bagaimana menerjemahkan kebutuhan kelompok pengunjung menjadi aturan atas atribut permainan?
+  \item Bagaimana memperlakukan data katalog yang kosong tanpa menebak nilainya?
+  \item Apa yang ditawarkan sistem ketika tidak ada permainan yang memenuhi semua syarat?
+  \item Bagaimana sistem menjelaskan hasil rekomendasi dan permainan yang tidak muncul?
+\end{enumerate}
+
+\subsection{Tujuan}
+
+Tugas ini bertujuan membangun aplikasi web berbahasa Indonesia yang menjawab keempat masalah di atas untuk pengunjung Board in the City, lalu memeriksa apakah aturan yang kami susun berperilaku sesuai rancangan dan sejalan dengan cara staf kafe mengelompokkan permainannya.
+
+\subsection{Ruang Lingkup}
+
+Rekomendasi hanya diambil dari koleksi Board in the City per 6 Desember 2026. Fakta tiap permainan, yaitu jumlah pemain, durasi, usia minimum, mekanik, kategori, dan rating, diambil dari katalog BoardGameGeek Januari 2022. Kami tidak memakai data komunitas BoardGameGeek seperti bobot kompleksitas dan tidak mengambil data secara otomatis dari situs mana pun. Aplikasi ditujukan untuk pengunjung yang membukanya lewat ponsel di meja.
+
+% ====================================================================
+\section{Studi Kasus dan Pengguna}
+% ====================================================================
+
+\subsection{Kafe Board in the City}
+
+Board in the City memublikasikan koleksinya di BoardGameGeek (BGG) dan menautkannya dari situs resmi kafe. Kami memilih kafe ini karena koleksinya nyata dan masih diperbarui sepanjang 2026, ukurannya wajar untuk sebuah kafe, dan setiap judul sudah punya ID BGG sehingga bisa dicocokkan persis dengan katalog tanpa mencocokkan nama. Mesin rekomendasinya sendiri tidak terikat pada kafe ini. Tanpa file koleksi, aplikasi memakai seluruh katalog, dan kafe lain, termasuk kafe di Indonesia, cukup menyediakan ekspor koleksi BGG dengan format yang sama.
+
+\subsection{Pengguna dan Skenario}
+\label{sec:skenario}
+
+Pengguna yang kami bayangkan adalah pengunjung yang memindai kode QR di meja dan membuka aplikasi di ponsel. Sepanjang laporan kami memakai satu skenario: empat teman duduk di Board in the City, anggota termuda berumur 10 tahun, waktu mereka 45 menit, dan mereka lebih suka bermain bersama melawan permainan (kooperatif). Mereka mengisi lima isian pada Tabel~\ref{tab:isian}, lalu menekan \textbf{Cari permainan}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Lima isian formulir}
+  \label{tab:isian}
+  \small
+  \begin{tabularx}{\linewidth}{l l L}
+    \toprule
+    \textbf{Isian} & \textbf{Parameter} & \textbf{Pilihan atau rentang} \\
+    \midrule
+    Jumlah pemain & \kode{pemain} & 1--20 orang \\
+    Usia pemain termuda & \kode{usia} & 1--99 tahun \\
+    Waktu tersedia & \kode{menit} & 5--600 menit \\
+    Cara bermain & \kode{cara} & Bebas, Lebih suka kooperatif, Wajib kooperatif \\
+    Suasana & \kode{suasana} & Bebas, Ramai \& santai, Tebak \& gertak, Keluarga \& anak \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ====================================================================
+\section{Data dan Pra-pemrosesan}
+% ====================================================================
+
+\subsection{Sumber Data}
+
+Katalog permainan berasal dari data BGG yang dibagikan proyek TidyTuesday pada Januari 2022 \cite{tidytuesday}. Data ini terdiri atas dua file: \kode{details.csv} berisi atribut permainan seperti jumlah pemain, durasi, usia minimum, mekanik, dan kategori, sedangkan \kode{ratings.csv} berisi rating, jumlah penilai, dan thumbnail. Keduanya kami gabungkan berdasarkan ID menjadi katalog 21.631 permainan.
+
+Koleksi kafe diekspor dari profil BGG Board in the City pada 6 Desember 2026 \cite{bgg}. Setelah ekspansi dibuang dan satu judul yang tercatat dua kali digabung, tersisa 944 board game. Sebanyak 763 di antaranya ada di katalog 2022 dan menjadi kandidat rekomendasi. Sisanya, 181 judul, belum bisa direkomendasikan; kebanyakan (118 judul) terbit tahun 2022 atau sesudahnya. Ekspor ini juga memuat label rak yang ditulis staf, misalnya Co-op, Party, dan Family. Label itu tidak kami pakai sebagai aturan, melainkan sebagai pembanding di Subbab~\ref{sec:rak}.
+
+\subsection{Kualitas Data dan Normalisasi}
+
+Sebelum menulis aturan, kami memeriksa isi katalog. Masalah terbesar adalah nilai nol pada kolom angka, yang di data ini berarti ``tidak diisi'', bukan nol sungguhan. Tabel~\ref{tab:profil} merangkum temuan yang memengaruhi aturan beserta perlakuannya. File asli tidak diubah; semua perlakuan dilakukan saat data dimuat.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Temuan pada katalog yang memengaruhi aturan}
+  \label{tab:profil}
+  \small
+  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{3.4cm} L}
+    \toprule
+    \textbf{Temuan} & \textbf{Jumlah} & \textbf{Perlakuan} \\
+    \midrule
+    Usia minimum 0 & 1.301 permainan & Dianggap belum diketahui \\
+    Durasi maksimum 0 & 774 permainan, 151 di antaranya punya durasi minimum & Jika durasi minimum sudah melebihi waktu pengguna, permainan pasti tidak cocok; selain itu belum diketahui \\
+    Hanya satu batas pemain & 138 permainan & Batas yang tercatat hanya memutuskan sisinya sendiri \\
+    Durasi maksimum lebih kecil dari minimum & 4 permainan & Durasi maksimum efektif memakai nilai yang lebih besar \\
+    Label semi-kooperatif & 56 permainan & Tidak dihitung kooperatif; label dicocokkan utuh \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Data Kosong Tanpa Imputasi}
+
+Secara keseluruhan, 1.968 permainan (9,1\% katalog) punya minimal satu atribut syarat yang kosong. Mengisinya dengan median atau rata-rata memang mudah, tetapi kami memutuskan tidak melakukannya. Permainan dengan data kosong umumnya kurang populer, dengan median 56 penilai dibanding 139 pada permainan yang datanya lengkap. Ketika semua nilai kosong kami anggap lolos, sepuluh teratas hanya berubah di 2 dari 12 skenario uji, dan kedua permainan yang masuk (Chess dan Eat Poop You Cat) memang tidak punya angka resmi. Imputasi juga akan membuat sistem menulis alasan seperti ``estimasi 15 menit'' untuk catur, padahal angka itu tidak pernah ada.
+
+Sebagai gantinya, setiap syarat jumlah pemain, usia, dan durasi punya tiga keadaan: \textit{terpenuhi}, \textit{tidak terpenuhi}, atau \textit{belum diketahui} (Tabel~\ref{tab:keadaan}). Satu syarat yang tidak terpenuhi cukup untuk menggugurkan permainan. Permainan baru tampil sebagai kartu jika semua syaratnya terpenuhi, sedangkan permainan yang tidak melanggar syarat apa pun tetapi masih punya keadaan belum diketahui hanya dihitung dalam catatan ``mungkin cocok''. Pembedaan ini sejalan dengan konsep \textit{certain answers} dan \textit{possible answers} pada basis data dengan informasi tidak lengkap \cite{imielinski1984}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Tiga keadaan per syarat}
+  \label{tab:keadaan}
+  \small
+  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.2cm} L L L}
+    \toprule
+    \textbf{Syarat} & \textbf{Terpenuhi} & \textbf{Tidak terpenuhi} & \textbf{Belum diketahui} \\
+    \midrule
+    Jumlah pemain & Kedua batas $>0$ dan \kode{minplayers} $\le$ pemain $\le$ \kode{maxplayers}, atau pemain sama dengan satu-satunya batas yang diketahui & Pemain di luar sisi batas yang diketahui & Kedua batas 0, atau pemain di sisi batas yang tidak diketahui \\
+    Usia & $0 <$ \kode{minage} $\le$ usia & \kode{minage} $>$ usia & \kode{minage} 0 \\
+    Durasi & $0 <$ durasi maksimum efektif $\le$ menit & Durasi maksimum efektif $>$ menit, atau hanya durasi minimum yang diketahui dan $>$ menit & Keduanya 0, atau hanya durasi minimum yang diketahui dan $\le$ menit \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+BattleTech menunjukkan kenapa aturan batas sebagian diperlukan. Di katalog, kapasitasnya tercatat 2--0 pemain. Dengan aturan ini, BattleTech cocok untuk dua pemain, tidak cocok untuk satu pemain, dan ``mungkin cocok'' untuk tiga atau lebih. BGG sekarang mencantumkan 2--4 pemain, jadi menolaknya untuk tiga atau empat pemain akan keliru.
+
+\subsection{Uji Sampel ke BoardGameGeek}
+
+Kami juga ingin tahu apakah data kosong bisa dilengkapi dari BGG. Tiga permainan dengan data kosong yang paling populer kami periksa manual pada 6 Desember 2026 (Tabel~\ref{tab:sampel}). Tiga dari empat nilai kosong ternyata memang tidak diberikan penerbit, sehingga mengambil ulang dari BGG tidak akan banyak membantu. Mengkurasi semua permainan yang datanya bolong secara manual kami perkirakan butuh sekitar 131 jam (1.968 permainan $\times$ 4 menit). Masalah ini dikenal sebagai \textit{knowledge acquisition bottleneck}: pengetahuan yang dibutuhkan sistem berbasis pengetahuan mahal untuk dikumpulkan dan dirawat.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Uji sampel atribut kosong ke BoardGameGeek}
+  \label{tab:sampel}
+  \small
+  \begin{tabularx}{\linewidth}{l l L}
+    \toprule
+    \textbf{Permainan} & \textbf{Atribut kosong} & \textbf{Kondisi di BGG saat diperiksa} \\
+    \midrule
+    Fire in the Lake & Usia & Masih kosong, ``Not provided by publisher'' \\
+    Washington's War & Usia & Masih kosong, ``Not provided by publisher'' \\
+    BattleTech & Maks.\ pemain & Terisi: 2--4 pemain \\
+    BattleTech & Durasi & Masih kosong, ``Not provided by publisher'' \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\FloatBarrier
+% ====================================================================
+\section{Representasi Pengetahuan dan Metode}
+% ====================================================================
+
+\subsection{Lapisan Pengetahuan}
+
+Pengetahuan Asobō kami susun dalam enam lapis, dari fakta mentah sampai aturan yang memperbaiki hasil. Aturan pemetaan, bobot, rentang isian, dan arah kritik disimpan sebagai data di satu file (\kode{knowledge.py}) supaya mudah diperiksa dan diubah tanpa menyentuh logika program.
+
+\begin{enumerate}
+  \item \textbf{Fakta produk}: atribut permainan dari katalog yang sudah dinormalisasi.
+  \item \textbf{Konteks kafe}: koleksi kafe dan permainan yang sedang dipakai meja lain.
+  \item \textbf{Aturan pemetaan}: mengubah kebutuhan pengguna menjadi atribut produk, misalnya suasana ``Tebak \& gertak'' menjadi kategori \kode{Deduction} atau \kode{Bluffing}.
+  \item \textbf{Aturan kelayakan dan preferensi}: syarat wajib untuk menyaring, skor utilitas untuk mengurutkan.
+  \item \textbf{Aturan perbaikan}: saran pelonggaran ketika tidak ada kandidat yang lolos.
+  \item \textbf{Kemiripan antarproduk}: dasar alternatif serupa dan kritik.
+\end{enumerate}
+
+\subsection{Aturan per Masukan}
+
+Tabel~\ref{tab:aturan} adalah tabel aturan lengkap. Batas pemain bersifat inklusif, dan semua masukan divalidasi di server: nilai di luar rentang ditolak dengan pesan di dekat isian yang salah. Gambar~\ref{fig:alur} menunjukkan bagaimana aturan-aturan ini dirangkai.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Aturan per masukan}
+  \label{tab:aturan}
+  \small
+  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{3.3cm} l L}
+    \toprule
+    \textbf{Masukan} & \textbf{Pilihan atau rentang} & \textbf{Jenis} & \textbf{Aturan pada data permainan} \\
+    \midrule
+    Koleksi kafe & Konfigurasi aplikasi & Wajib & ID ada di koleksi \\
+    Sedang dipakai & Daftar ID, maks.\ 50 & Wajib & ID tidak ada di daftar \kode{dipakai} \\
+    Jumlah pemain & 1--20 & Wajib & \kode{minplayers} $\le$ pemain $\le$ \kode{maxplayers} \\
+    Usia pemain termuda & 1--99 tahun & Wajib & $0 <$ \kode{minage} $\le$ usia \\
+    Waktu tersedia & 5--600 menit & Wajib & $0 <$ durasi maksimum efektif $\le$ menit \\
+    Cara bermain & Wajib kooperatif & Wajib & Mekanik \kode{Cooperative Game} \\
+     & Lebih suka kooperatif & Preferensi & Skor $+0{,}3$ jika \kode{Cooperative Game} \\
+     & Bebas & -- & Tidak ada syarat tambahan \\
+    Suasana & Ramai \& santai & Wajib & Kategori \kode{Party Game} \\
+     & Tebak \& gertak & Wajib & Kategori \kode{Deduction} atau \kode{Bluffing} \\
+     & Keluarga \& anak & Wajib & Kategori \kode{Children's Game} \\
+     & Bebas & -- & Tidak ada syarat tambahan \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+      font=\small,
+      node distance=0.55cm and 0.7cm,
+      box/.style={draw=felt, fill=feltlight, rounded corners=3pt, align=center, inner sep=6pt, text width=#1},
+      box/.default=3.4cm,
+      hasil/.style={draw=lamp, fill=card, rounded corners=3pt, align=center, inner sep=6pt, text width=3.4cm},
+      arr/.style={-{Stealth[length=2.2mm]}, draw=felt, thick},
+    ]
+    \node[box] (in) {Lima isian dan daftar \kode{dipakai}};
+    \node[box, below=of in] (val) {Validasi parameter};
+    \node[box=4.2cm, below=of val] (syarat) {Syarat wajib: koleksi, tidak dipakai, pemain, usia, waktu, cara, suasana};
+    \node[box, below left=0.8cm and -0.6cm of syarat] (skor) {Skor utilitas dan urutan};
+    \node[hasil, below=of skor] (kartu) {10 kartu teratas beserta alasan};
+    \node[hasil, below right=0.8cm and -0.6cm of syarat] (relax) {Saran pelonggaran minimal dan jumlah hasilnya};
+    \node[hasil, right=0.9cm of val] (err) {Pesan galat di dekat isian};
+    \node[hasil, left=2.3cm of syarat] (mungkin) {Catatan ``mungkin cocok''};
+    \draw[arr] (in) -- (val);
+    \draw[arr] (val) -- node[right, font=\footnotesize] {valid} (syarat);
+    \draw[arr] (val) -- node[above, font=\footnotesize] {salah} (err);
+    \draw[arr] (syarat) -- node[left, font=\footnotesize, pos=0.4] {ada yang lolos} (skor);
+    \draw[arr] (syarat) -- node[right, font=\footnotesize, pos=0.4] {kosong} (relax);
+    \draw[arr] (syarat) -- node[above, font=\footnotesize, align=center] {ada yang\\ belum diketahui} (mungkin);
+    \draw[arr] (skor) -- (kartu);
+  \end{tikzpicture}
+  \caption{Alur rekomendasi Asobō}
+  \label{fig:alur}
+\end{figure}
+
+\subsection{Pengurutan dengan Skor Utilitas}
+
+Kandidat yang lolos diurutkan menurut rating Bayes BGG (\kode{bayes\_average}). Rating ini ditarik ke rata-rata jika penilainya sedikit, sehingga permainan yang baru dinilai segelintir orang tidak langsung naik ke atas. Untuk pilihan \textit{Lebih suka kooperatif}, permainan kooperatif mendapat tambahan skor:
+\begin{equation}
+  \mathrm{skor}(g) = \mathrm{bayes}(g) + 0{,}3 \cdot [\,\text{cara} = \text{lebih} \;\wedge\; g \text{ kooperatif}\,]
+\end{equation}
+
+Nilai bonusnya kami tentukan dengan simulasi (Tabel~\ref{tab:bobot}). Bonus 1,0 ternyata membuat sepuluh teratas sama persis dengan mode \textit{Wajib}, sehingga pilihan ``lebih suka'' kehilangan artinya. Bonus 0,3 menghasilkan campuran di kedua konteks: permainan kooperatif naik, tetapi permainan non-kooperatif dengan rating jauh lebih tinggi tetap muncul. Jika skornya sama, urutan ditentukan rating, judul, lalu ID, supaya hasilnya selalu sama saat pengguna kembali ke halaman sebelumnya.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Jumlah permainan kooperatif di 10 teratas (4 pemain, usia 10, 45 menit)}
+  \label{tab:bobot}
+  \small
+  \begin{tabular}{l r r r r r r}
+    \toprule
+    \textbf{Konteks} & \textbf{Bebas} & \textbf{+0,2} & \textbf{+0,3} & \textbf{+0,5} & \textbf{+1,0} & \textbf{Wajib} \\
+    \midrule
+    Koleksi kafe & 4 & 5 & \textbf{5} & 7 & 10 & 10 \\
+    Katalog penuh & 3 & 5 & \textbf{5} & 6 & 10 & 10 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Setiap kartu hasil disertai alasan yang disusun dari data permainan dan jawaban pengguna \cite{tintarev2007}, misalnya untuk Pandemic: \textit{``Muat untuk 4 pemain (2--4), usia minimum 8 tahun, estimasi 45 menit, dan memiliki mekanik kooperatif. Diutamakan karena kooperatif (+0,3).''}
+
+\subsection{Pelonggaran Minimal}
+\label{sec:relaksasi}
+
+Halaman yang hanya berkata ``tidak ada hasil'' tidak membantu kelompok yang sudah duduk di meja. Kami mengikuti ide relaksasi query \cite{mcsherry2004,jannach2009}, yaitu mencari kombinasi syarat terkecil yang memberi hasil jika dilonggarkan. Jumlah pemain dan usia tidak pernah ikut dilonggarkan karena keduanya fakta tentang kelompok. Yang boleh ditawar hanya waktu (dinaikkan ke durasi terkecil yang cukup, paling tinggi 600 menit), cara bermain (dari \textit{Wajib} ke \textit{Lebih suka}), dan suasana (menjadi \textit{Bebas}).
+
+Karena paling banyak hanya ada tiga syarat, semua kombinasinya, paling banyak tujuh, cukup dicoba satu per satu, mulai dari satu syarat, lalu dua, lalu tiga. Kombinasi yang memuat kombinasi lain yang sudah berhasil dilewati, sehingga yang tersisa hanya pelonggaran minimal. Setiap saran ditampilkan sebagai tautan beserta jumlah hasilnya dan tidak diterapkan otomatis.
+
+\subsection{Alternatif Serupa dan Kritik}
+
+Halaman detail menampilkan sampai tiga alternatif, yang berguna ketika permainan incaran sedang dipakai. Permainan yang dibuka menjadi kasus acuan, lalu kandidat diurutkan menurut kemiripan label mekanik dan kategorinya dengan indeks Jaccard \cite{smyth2007}:
+\begin{equation}
+  J(A, B) = \frac{|A \cap B|}{|A \cup B|}
+\end{equation}
+dengan $A$ dan $B$ adalah himpunan label kedua permainan. Kandidat tetap harus lolos semua syarat pencarian dan tidak sedang dipakai, jadi alternatif tidak pernah melanggar kebutuhan kelompok. Kelemahannya, hasil bisa terlalu mirip satu sama lain \cite{smyth2001}: alternatif untuk Azul adalah varian Azul sendiri. Untuk koleksi ini hal itu masih wajar karena kafe memang memiliki varian tersebut.
+
+Di bawah alternatif ada tombol kritik ``Mirip ini, tetapi\ldots'' dengan empat arah (Tabel~\ref{tab:kritik}), mengikuti pola \textit{critiquing} \cite{chenpu2012}. Kandidatnya sama dengan alternatif ditambah syarat kritik, dan tombol hanya muncul jika kritik itu punya hasil. Permainan dari hasil kritik bisa dibuka lalu dikritik lagi.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Arah kritik}
+  \label{tab:kritik}
+  \small
+  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{4.2cm} L L}
+    \toprule
+    \textbf{Tombol} & \textbf{Syarat terhadap permainan acuan} & \textbf{Tombol tersedia jika} \\
+    \midrule
+    Lebih singkat & Durasi maksimum efektif lebih kecil & Durasi permainan acuan diketahui \\
+    Untuk lebih banyak pemain & \kode{maxplayers} lebih besar & \kode{maxplayers} permainan acuan diketahui \\
+    Untuk anak lebih kecil & \kode{minage} lebih kecil dan $>0$ & \kode{minage} permainan acuan diketahui \\
+    Kooperatif & Berlabel \kode{Cooperative Game} & Permainan acuan tidak kooperatif \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Penjelasan per Permainan}
+
+Pengunjung yang melihat sebuah kotak di rak wajar bertanya kenapa permainan itu tidak direkomendasikan. Bagian \textit{Kecocokan dengan pencarianmu} di halaman detail menjawab pertanyaan ini untuk permainan apa pun, termasuk yang tidak lolos. Setiap baris memuat syarat, nilai permainan, nilai pencarian, dan status yang ditulis sebagai teks, bukan hanya warna. Di atasnya ada satu kalimat kesimpulan, misalnya ``Tidak muncul karena \ldots'', ``Mungkin cocok, tetapi data \ldots{} belum tersedia'', atau ``Cocok, peringkat ke-$N$ dari $M$''. Penjelasan yang bisa diperiksa sendiri oleh pengguna seperti ini disebut \textit{scrutability} \cite{tintarev2007}.
+
+\subsection{Dasar Literatur}
+
+Metode di atas kami ambil dari literatur, sedangkan nilai spesifiknya, seperti bobot 0,3, isi pemetaan suasana, dan syarat yang boleh ditawar, adalah keputusan kelompok yang kami uji dengan simulasi dan label rak. Tabel~\ref{tab:literatur} merangkum keduanya.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Dasar literatur dan keputusan kelompok}
+  \label{tab:literatur}
+  \small
+  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{4.1cm} L L}
+    \toprule
+    \textbf{Bagian} & \textbf{Dasar di literatur} & \textbf{Keputusan kelompok} \\
+    \midrule
+    Syarat wajib dan pemetaan kebutuhan & Felfernig \& Burke \cite{felfernig2008}; Felfernig dkk.\ \cite{felfernig-handbook} & Isi pemetaan suasana ke kategori \\
+    Pengurutan dengan skor utilitas & Felfernig dkk.\ \cite{felfernig-handbook} & Bobot 0,3 dari simulasi \\
+    ``Cocok'' dan ``mungkin cocok'' & Imieliński \& Lipski \cite{imielinski1984} & Tanpa imputasi \\
+    Pelonggaran minimal & McSherry \cite{mcsherry2004}; Jannach \cite{jannach2009} & Hanya waktu, cara bermain, dan suasana yang ditawar \\
+    Alasan dan penjelasan per permainan & Tintarev \& Masthoff \cite{tintarev2007} & Templat kalimat dan status per syarat \\
+    Kritik ``Mirip ini, tetapi\ldots'' & Chen \& Pu \cite{chenpu2012}; Smyth \cite{smyth2007} & Empat arah kritik \\
+    Alternatif serupa & Smyth \cite{smyth2007}; Smyth \& McClave \cite{smyth2001} & Indeks Jaccard, maksimal 3 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\FloatBarrier
+% ====================================================================
+\section{Implementasi dan Alur Pemakaian}
+% ====================================================================
+% TODO (kelompok): tambahkan subbab "Proses Pengerjaan" di sini jika diperlukan, berisi
+% urutan pengerjaan, kendala yang ditemui, dan pembagian tugas antaranggota. Bagian ini
+% harus ditulis dari pengalaman kelompok sendiri.
+
+\subsection{Teknologi}
+
+Aplikasi ditulis dalam Python dengan Flask untuk rute dan formulir, Jinja untuk HTML, dan pandas untuk membaca data. Tidak ada tahap pelatihan model; seluruh rekomendasi dihitung saat permintaan masuk. Pembagian kodenya ditunjukkan pada Tabel~\ref{tab:kode}. Semua keadaan pencarian, termasuk daftar permainan yang ditandai sedang dipakai, disimpan di URL, sehingga tombol kembali dan tautan langsung selalu memulihkan hasil yang sama.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Pembagian kode}
+  \label{tab:kode}
+  \small
+  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{4.4cm} L}
+    \toprule
+    \textbf{File} & \textbf{Isi} \\
+    \midrule
+    \kode{app.py} & Rute halaman, validasi parameter, halaman 404 \\
+    \kode{knowledge.py} & Basis pengetahuan sebagai data: pemetaan suasana, label kooperatif, bobot, rentang isian, arah kritik \\
+    \kode{recommender.py} & Tiga keadaan per syarat, skor, alasan, pelonggaran, alternatif, kritik, penjelasan per permainan \\
+    \kode{catalog.py}, \kode{koleksi.py} & Memuat dan menormalisasi katalog serta koleksi kafe \\
+    \kode{tests/} & Tes otomatis \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Mencari Permainan}
+
+Untuk skenario di Subbab~\ref{sec:skenario}, sistem menemukan 303 permainan yang cocok dari koleksi kafe dan mencatat 9 permainan lain yang mungkin cocok (Gambar~\ref{fig:hasil}). Setiap kartu menampilkan kapasitas, durasi, usia minimum, alasan, dan label rak jika ada.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\linewidth]{hasil-lebih-suka.png}
+  \caption{Formulir dan hasil untuk skenario utama}
+  \label{fig:hasil}
+\end{figure}
+
+Pengaruh bobot kooperatif terlihat jelas saat cara bermain diganti (Gambar~\ref{fig:banding} dan Tabel~\ref{tab:banding}). Dengan pilihan \textit{Lebih suka kooperatif}, Pandemic naik dari peringkat 5 ke 2, Just One dari 8 ke 3, dan Mysterium masuk sepuluh besar, sementara Azul dan 7 Wonders tetap bertahan.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[t]{0.48\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{banding-bebas.png}
+    \caption{Cara bermain Bebas}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.48\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{banding-lebih-suka.png}
+    \caption{Lebih suka kooperatif}
+  \end{subfigure}
+  \caption{Empat kartu teratas sebelum dan sesudah cara bermain diganti}
+  \label{fig:banding}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Sepuluh teratas untuk dua cara bermain (kooperatif ditandai *)}
+  \label{tab:banding}
+  \small
+  \begin{tabular}{r l l}
+    \toprule
+    \textbf{\#} & \textbf{Bebas} & \textbf{Lebih suka kooperatif} \\
+    \midrule
+    1 & The Crew: The Quest for Planet Nine* & The Crew: The Quest for Planet Nine* \\
+    2 & Azul & Pandemic* \\
+    3 & The Quacks of Quedlinburg & Just One* \\
+    4 & 7 Wonders & Azul \\
+    5 & Pandemic* & The Quacks of Quedlinburg \\
+    6 & Welcome To\ldots & 7 Wonders \\
+    7 & Azul: Summer Pavilion & The Crew: Mission Deep Sea* \\
+    8 & Just One* & Mysterium* \\
+    9 & The Crew: Mission Deep Sea* & Welcome To\ldots \\
+    10 & Splendor & Azul: Summer Pavilion \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Saat Permainan Sedang Dipakai}
+
+Jika permainan pilihan sedang dimainkan meja lain, pengunjung cukup menekan \textbf{Sedang dipakai}. Permainan itu disembunyikan, tidak dihitung, dan tidak dijadikan alternatif, lalu daftar terisi dari peringkat berikutnya tanpa memuat ulang halaman. Pada Gambar~\ref{fig:dipakai}, lima permainan teratas ditandai sehingga tersisa 298 dan 7 Wonders naik ke posisi pertama. Tanda ini bisa dibatalkan satu per satu atau sekaligus.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.8\linewidth]{sedang-dipakai.png}
+  \caption{Lima permainan teratas ditandai sedang dipakai}
+  \label{fig:dipakai}
+\end{figure}
+
+\subsection{Detail, Alternatif, dan Kritik}
+
+Halaman detail Pandemic (Gambar~\ref{fig:detail}) menyimpulkan ``Cocok, peringkat ke-2 dari 303''. Alternatifnya adalah Forbidden Island, Ghosts Love Candy, dan Kim-Joy's Magic Bakery. Jika 45 menit terasa mepet, tombol \textbf{Lebih singkat} memberi Forbidden Island, Kim-Joy's Magic Bakery, dan Norsaga, dengan alasan seperti ``30 menit (Pandemic 45 menit)''. Tombol \textit{Kooperatif} tidak muncul karena Pandemic sudah kooperatif.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[height=0.62\textheight]{detail-kritik.png}
+  \caption{Detail Pandemic: kecocokan per syarat, alternatif serupa, dan hasil kritik Lebih singkat}
+  \label{fig:detail}
+\end{figure}
+
+\subsection{Kenapa Catan Tidak Muncul}
+
+Catan ada di rak kafe tetapi tidak ada di hasil. Pengunjung yang penasaran bisa mengetik ``catan'' di kotak \textit{Kenapa game tertentu tidak muncul?}, lalu membuka detailnya. Sistem menjawab: ``Tidak muncul karena durasi 60--120 menit melebihi waktu kalian 45 menit'' (Gambar~\ref{fig:catan}). Dengan cara yang sama, Codenames ternyata gugur karena usia minimumnya 14 tahun.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.8\linewidth]{kenapa-catan.png}
+  \caption{Penjelasan kenapa Catan tidak muncul}
+  \label{fig:catan}
+\end{figure}
+
+\subsection{Hasil Kosong}
+
+Gambar~\ref{fig:kosong} memperlihatkan pencarian untuk enam pemain, usia termuda 10 tahun, 30 menit, wajib kooperatif, dan suasana keluarga. Tidak ada permainan yang lolos, sehingga sistem menawarkan dua pelonggaran minimal (Subbab~\ref{sec:relaksasi}): beralih ke \textit{Lebih suka kooperatif} (13 permainan) atau mengubah suasana ke \textit{Bebas} (7 permainan). Saran waktu tidak muncul karena menaikkan waktu sampai 600 menit pun tidak menolong.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\linewidth]{hasil-kosong.png}
+  \caption{Hasil kosong dengan saran pelonggaran}
+  \label{fig:kosong}
+\end{figure}
+
+\subsection{Tampilan Ponsel}
+
+Gambar~\ref{fig:ponsel} menunjukkan tampilan di ponsel. Kartu tersusun satu kolom dan hasil ditampilkan sebelum formulir, sehingga setelah mencari, pengunjung langsung melihat rekomendasinya tanpa menggulir melewati isian.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[height=0.55\textheight]{ponsel.png}
+  \caption{Tampilan ponsel (lebar 390 piksel)}
+  \label{fig:ponsel}
+\end{figure}
+
+\FloatBarrier
+% ====================================================================
+\section{Pengujian dan Evaluasi}
+% ====================================================================
+
+\subsection{Pengujian Otomatis}
+
+Kami menulis 93 tes dengan \kode{pytest} (Tabel~\ref{tab:pytest}). Tes memakai potongan kecil baris asli dari katalog dan koleksi, sehingga bisa dijalankan tanpa mengunduh data penuh. Semua tes lulus di Python 3.12 dan 3.9. Sebagian besar tes menguji kasus tepi yang ditemukan saat memeriksa data di Bab~3, seperti batas pemain yang hanya diketahui satu sisi, durasi terbalik, dan permainan semi-kooperatif.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Tes \kode{pytest} per file}
+  \label{tab:pytest}
+  \small
+  \begin{tabularx}{\linewidth}{l r L}
+    \toprule
+    \textbf{File tes} & \textbf{Jumlah} & \textbf{Yang diuji} \\
+    \midrule
+    \kode{test\_app.py} & 33 & Halaman, validasi, navigasi, pencarian judul \\
+    \kode{test\_catalog.py} & 13 & Pemuatan dan normalisasi katalog \\
+    \kode{test\_download\_data.py} & 2 & Skrip unduh data \\
+    \kode{test\_koleksi.py} & 6 & Pembacaan ekspor koleksi kafe \\
+    \kode{test\_recommender.py} & 39 & Aturan, skor, pelonggaran, alternatif, kritik, penjelasan per permainan \\
+    \midrule
+    \textbf{Total} & \textbf{93} & \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Verifikasi dengan Data Penuh}
+
+Sebelum aplikasi dibuat, kami menghitung hasil yang seharusnya keluar untuk 21 skenario dengan skrip analisis terpisah. Setelah aplikasi selesai, kami menjalankannya dengan katalog penuh dan koleksi kafe lalu membandingkan hasilnya, dan ke-21 skenario sama persis. Skenario yang dibahas di Bab~5 termasuk di dalamnya. Tabel~\ref{tab:verifikasi} memuat skenario lain yang belum dibahas, sedangkan daftar lengkapnya ada di README. Kami juga memeriksa langsung di browser, antara lain tombol kembali, pembatalan tanda sedang dipakai, dan tampilan pada layar selebar 375 piksel.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Skenario verifikasi lain (koleksi kafe, kecuali disebutkan)}
+  \label{tab:verifikasi}
+  \small
+  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{5.6cm} L}
+    \toprule
+    \textbf{Masukan} & \textbf{Hasil} \\
+    \midrule
+    Skenario utama dengan cara Wajib & 32 cocok \\
+    Detail Pandemic, Forbidden Island ditandai dipakai & Alternatif menjadi Ghosts Love Candy, Kim-Joy's Magic Bakery, Forbidden Desert \\
+    Kritik Untuk lebih banyak pemain dari Just One & Word Slam Family, Concept, Gorilla Marketing \\
+    Detail Dixit & Cocok, peringkat ke-29 dari 303 \\
+    2 pemain, usia 6, 15 menit, wajib, tebak \& gertak & 0 cocok; saran: suasana Bebas (3) atau lebih suka kooperatif dan waktu 20 menit (1) \\
+    4 pemain, usia 10, 30 menit, wajib, tebak \& gertak & 2 cocok: Hanabi dan Shadows over Camelot: The Card Game \\
+    Sama, keduanya ditandai dipakai & ``2 permainan cocok tetapi sedang dipakai''; saran: waktu 42 menit (1), lebih suka (30), suasana Bebas (21) \\
+    Katalog penuh, skenario utama & 7.025 cocok, 679 mungkin cocok \\
+    Katalog penuh, 5 pemain, usia 6, 15 menit, wajib, tebak \& gertak & 0 cocok, 2 mungkin cocok; saran: waktu 20 menit (1), lebih suka (15), suasana Bebas (23) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Kecocokan dengan Label Rak Kafe}
+\label{sec:rak}
+
+Label rak ditulis oleh staf kafe, jadi bisa dipakai sebagai pembanding dari orang yang paham koleksinya. Tabel~\ref{tab:rak} membandingkan label rak dengan aturan kami. Angka ini menunjukkan seberapa sejalan dua cara mengelompokkan permainan, bukan akurasi rekomendasi, dan tidak mengukur kepuasan pengunjung.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Kecocokan aturan dengan label rak kafe}
+  \label{tab:rak}
+  \small
+  \begin{tabular}{l r l r}
+    \toprule
+    \textbf{Label rak} & \textbf{Jumlah} & \textbf{Lolos aturan kami} & \textbf{Kecocokan} \\
+    \midrule
+    Co-op & 33 & 26 berlabel \kode{Cooperative Game} & 79\% \\
+    Party & 37 & 28 berkategori \kode{Party Game} & 76\% \\
+    Family & 18 & 13 berkategori \kode{Children's Game} & 72\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Permainan di rak Co-op yang tidak lolos aturan kami ternyata permainan pengkhianat atau satu-lawan-semua, seperti Battlestar Galactica, Betrayal at House on the Hill, Dead of Winter, dan Fury of Dracula. Staf menganggapnya kooperatif, sedangkan label BGG yang kami pakai lebih ketat. Menurut kami keduanya masuk akal: kelompok yang ingin bermain kooperatif mungkin tidak keberatan dengan satu pengkhianat, tetapi bisa juga kecewa. Label rak juga tidak bisa menggantikan aturan karena hanya sebagian koleksi yang diberi label. Ada 81 permainan berlabel \kode{Cooperative Game} di koleksi, tetapi hanya 33 yang ditaruh di rak Co-op.
+
+\FloatBarrier
+% ====================================================================
+\section{Penutup}
+% ====================================================================
+
+\subsection{Kesimpulan}
+
+Keempat rumusan masalah dapat dijawab dengan pendekatan berbasis pengetahuan. Kebutuhan kelompok dapat diterjemahkan menjadi syarat wajib dan preferensi, dan pemetaan suasana ke kategori BGG membuat isian berbahasa sehari-hari tetap bisa diuji terhadap data. Data kosong tidak perlu ditebak: dengan tiga keadaan per syarat, hasil yang ditampilkan selalu bisa dipertanggungjawabkan, sementara permainan yang datanya belum lengkap tetap terlihat sebagai ``mungkin cocok''. Hasil kosong dapat diubah menjadi saran konkret melalui pelonggaran minimal tanpa menyentuh jumlah pemain dan usia. Terakhir, karena setiap keputusan berasal dari aturan, sistem dapat menjelaskan rekomendasi maupun penolakan, seperti pada kasus Catan.
+
+Pengujian menunjukkan implementasi berperilaku sesuai rancangan. Namun, yang kami uji baru konsistensi sistem dengan aturan, simulasi, dan cara staf mengelompokkan permainan, belum manfaatnya bagi pengunjung.
+
+\subsection{Batasan dan Saran}
+
+Batasan terbesar adalah umur katalog. Karena fakta permainan berasal dari Januari 2022, 181 judul di rak Board in the City, termasuk judul-judul terbarunya, tidak pernah direkomendasikan. Batasan lainnya sudah disinggung di atas: tanpa uji pengguna, kami belum tahu apakah Asobō benar-benar mempercepat kelompok memilih permainan. Tanda ``sedang dipakai'' juga hanya tersimpan di ponsel masing-masing dan tidak terlihat oleh meja lain.
+
+Langkah berikutnya yang paling berguna adalah uji pengguna kecil, misalnya 5--10 orang mencoba aplikasi lalu mengisi kuesioner ResQue \cite{pu2011}. Data komunitas BGG yang ikut dalam ekspor kafe, seperti bobot kompleksitas, juga bisa dipakai untuk menambah isian tingkat pengalaman kelompok (pemula atau berpengalaman), yang menurut kami relevan bagi pengunjung kafe.
+
+% ====================================================================
+% DAFTAR PUSTAKA
+% ====================================================================
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{Daftar Pustaka}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{0.2em}
+
+\bibitem{chenpu2012}
+Chen, L., \& Pu, P. (2012). Critiquing-based recommenders: survey and emerging trends. \textit{User Modeling and User-Adapted Interaction}, 22(1--2), 125--150.
+
+\bibitem{felfernig2008}
+Felfernig, A., \& Burke, R. (2008). Constraint-based recommender systems: technologies and research issues. Dalam \textit{Proceedings of the 10th International Conference on Electronic Commerce (ICEC 2008)}. ACM.
+
+\bibitem{felfernig-handbook}
+Felfernig, A., Friedrich, G., Jannach, D., \& Zanker, M. (2011). Developing constraint-based recommenders. Dalam F. Ricci, L. Rokach, B. Shapira, \& P. B. Kantor (Ed.), \textit{Recommender Systems Handbook}. Springer.
+
+\bibitem{imielinski1984}
+Imieliński, T., \& Lipski, W. (1984). Incomplete information in relational databases. \textit{Journal of the ACM}, 31(4), 761--791.
+
+\bibitem{jannach2009}
+Jannach, D. (2009). Fast computation of query relaxations for knowledge-based recommenders. \textit{AI Communications}, 22(4), 235--248.
+
+\bibitem{mcsherry2004}
+McSherry, D. (2004). Incremental relaxation of unsuccessful queries. Dalam \textit{Advances in Case-Based Reasoning (ECCBR 2004)}, LNCS 3155, 331--345. Springer.
+
+\bibitem{pu2011}
+Pu, P., Chen, L., \& Hu, R. (2011). A user-centric evaluation framework for recommender systems. Dalam \textit{Proceedings of the 5th ACM Conference on Recommender Systems (RecSys 2011)}, 157--164.
+
+\bibitem{smyth2007}
+Smyth, B. (2007). Case-based recommendation. Dalam P. Brusilovsky, A. Kobsa, \& W. Nejdl (Ed.), \textit{The Adaptive Web}, LNCS 4321, 342--376. Springer.
+
+\bibitem{smyth2001}
+Smyth, B., \& McClave, P. (2001). Similarity vs. diversity. Dalam \textit{Case-Based Reasoning Research and Development (ICCBR 2001)}, LNCS 2080, 347--361. Springer.
+
+\bibitem{tintarev2007}
+Tintarev, N., \& Masthoff, J. (2007). A survey of explanations in recommender systems. Dalam \textit{IEEE 23rd International Conference on Data Engineering Workshop}, 801--810.
+
+\bibitem{tidytuesday}
+R for Data Science Online Learning Community. (2022). \textit{TidyTuesday: Board Games} (25 Januari 2022). \url{https://github.com/rfordatascience/tidytuesday/blob/main/data/2022/2022-01-25/readme.md}
+
+\bibitem{bgg}
+Board in the City. (2026). \textit{Koleksi Boardinthecity di BoardGameGeek}, diekspor 6 Desember 2026. \url{https://boardgamegeek.com/collection/user/Boardinthecity}
+
+\end{thebibliography}
+
+% ====================================================================
+% LAMPIRAN
+% ====================================================================
+\appendix
+\section{Kode Sumber dan Cara Menjalankan}
+
+Kode sumber tersedia di \url{https://github.com/farhanlhsn/asobo}. Aplikasi membutuhkan Python 3.9 atau lebih baru.
+
+\begin{verbatim}
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python scripts/download_data.py
+python -m flask --app app run
+python -m pytest
+\end{verbatim}
+
+Setelah server berjalan, buka \url{http://127.0.0.1:5000}. Tautan langsung ke skenario demo tercantum di README. Data permainan, rating, dan thumbnail milik BoardGameGeek dan para kontributornya. Proyek ini adalah tugas kuliah dan tidak berafiliasi dengan Board in the City atau BoardGameGeek.
+
+\end{document}
