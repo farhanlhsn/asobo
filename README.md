@@ -8,6 +8,20 @@ Spesifikasi lengkap, keputusan desain, dan dasar literatur ada di [`docs/brief.m
 
 ![Hasil rekomendasi](docs/screenshots/01-hasil-lebih-suka.png)
 
+## Anggota kelompok
+
+Tugas Besar 2 Sistem Rekomendasi, kelas BS1IF-47-GAB02.
+
+| Nama | NIM |
+|---|---|
+| Reyhan Agra Syihab | 103012330066 |
+| Muhammad Farhan Al Hasan | 103012330007 |
+| M Hafid Ramadhan | 103012330194 |
+| Raja Hanif Shirvani | 103012300315 |
+| Athallah Zacky Maulana | 103012330271 |
+
+Laporan ada di [`docs/laporan/laporan.pdf`](docs/laporan/laporan.pdf) dan slide presentasi di [`docs/Asobo-presentasi.pptx`](docs/Asobo-presentasi.pptx).
+
 ## Fitur
 
 - **Rekomendasi berbasis aturan**: syarat wajib (jumlah pemain, usia, durasi, kooperatif wajib, suasana), lalu urutan menurut skor utilitas `bayes_average + 0,3` untuk game kooperatif jika pengguna memilih *Lebih suka kooperatif*. Setiap kartu memuat alasan yang dihasilkan dari data dan jawaban pengguna.
