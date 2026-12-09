@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Data belum tersedia — Asobō{% endblock %}
+
+{% block page_class %}page-narrow{% endblock %}
+
+{% block content %}
+<div class="narrow">
+  <h1 class="page-title">Data katalog belum tersedia</h1>
+  <p>{{ message }}</p>
+  <p>Jalankan perintah ini dari folder proyek, lalu muat ulang halaman:</p>
+  <pre class="command"><code>python scripts/download_data.py</code></pre>
+</div>
+{% endblock %}

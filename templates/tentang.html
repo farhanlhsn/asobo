@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Tentang data — Asobō{% endblock %}
+
+{% block page_class %}page-narrow{% endblock %}
+
+{% block content %}
+<div class="narrow">
+  <nav class="detail-nav" aria-label="Navigasi">
+    <a href="/" class="back">Cari permainan</a>
+  </nav>
+  <h1 class="page-title">Tentang data</h1>
+  <dl class="facts about-facts">
+    <dt>Katalog</dt>
+    <dd>Fakta permainan dari katalog BoardGameGeek yang dibagikan TidyTuesday pada 25 Januari 2022 (snapshot 8 Januari 2022). Rating dan durasi adalah data katalog saat itu.</dd>
+    {% if about.koleksi %}
+    <dt>Koleksi kafe</dt>
+    <dd>Ekspor koleksi publik Board in the City di BoardGameGeek{% if about.export_date %}, {{ about.export_date }}{% endif %}. {{ about.koleksi.total_titles|angka }} judul, {{ about.koleksi.ids|length|angka }} di antaranya ada di katalog. {{ about.koleksi.missing|length|angka }} judul koleksi belum ada di katalog 2022 sehingga belum bisa direkomendasikan.</dd>
+    {% endif %}
+    <dt>Nilai kosong</dt>
+    <dd>Nilai 0 di katalog diperlakukan sebagai belum diketahui, tidak diisi dengan tebakan.</dd>
+    <dt>Nama</dt>
+    <dd>Asobō (<span lang="ja">遊ぼう</span>) berarti 'ayo main' dalam bahasa Jepang.</dd>
+    <dt>Sumber</dt>
+    <dd>Data permainan, rating, dan thumbnail milik <a href="https://boardgamegeek.com">BoardGameGeek</a> dan para kontributornya, melalui <a href="https://github.com/rfordatascience/tidytuesday/blob/main/data/2022/2022-01-25/readme.md">TidyTuesday</a>.</dd>
+  </dl>
+</div>
+{% endblock %}

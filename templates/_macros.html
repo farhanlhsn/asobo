@@ -1,0 +1,43 @@
+{% macro icon(name) -%}
+  <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-{{ name }}"></use></svg>
+{%- endmacro %}
+
+{% macro thumb(game, size=64, vt=false) -%}
+  {%- set fallback = url_for('static', filename='placeholder.svg') -%}
+  <span class="thumb-frame"{% if vt %} style="view-transition-name: sampul-{{ game.id }}"{% endif %}>
+    <img class="thumb" src="{{ game.thumbnail or fallback }}" width="{{ size }}" height="{{ size }}" alt="" loading="lazy"
+         onerror="this.onerror=null;this.src='{{ fallback }}'">
+  </span>
+{%- endmacro %}
+
+{% macro facts(game) -%}
+  <ul class="facts-strip">
+    <li>{{ icon("pemain") }}<span>{{ game.players_text }}</span></li>
+    <li>{{ icon("waktu") }}<span>{{ game.duration_text }}</span></li>
+    <li>{{ icon("usia") }}<span>{{ game.age_text }}</span></li>
+  </ul>
+{%- endmacro %}
+
+{% macro hidden_needs(needs) -%}
+  {%- if needs -%}
+  <input type="hidden" name="pemain" value="{{ needs.pemain }}">
+  <input type="hidden" name="usia" value="{{ needs.usia }}">
+  <input type="hidden" name="menit" value="{{ needs.menit }}">
+  <input type="hidden" name="cara" value="{{ needs.cara }}">
+  <input type="hidden" name="suasana" value="{{ needs.suasana }}">
+  {%- if needs.dipakai %}
+  <input type="hidden" name="dipakai" value="{{ needs.dipakai|join(',') }}">
+  {%- endif -%}
+  {%- endif -%}
+{%- endmacro %}
+
+{% macro why_form(needs, q='', label='Kenapa game tertentu tidak muncul?') -%}
+  <form class="why-form" action="/judul" method="get" role="search">
+    <label for="q">{{ label }}</label>
+    <div class="inline-field">
+      <span class="search-field">{{ icon("cari") }}<input id="q" name="q" type="search" value="{{ q }}" placeholder="Ketik judul, mis. Catan" autocomplete="off"></span>
+      <button class="btn btn-ghost" type="submit">Cari judul</button>
+    </div>
+    {{ hidden_needs(needs) }}
+  </form>
+{%- endmacro %}

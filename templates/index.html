@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, thumb, facts, why_form %}
+
+{% macro field(name, label, unit, focus=false, start=none, step=1) -%}
+  {%- set err = errors.get(name) -%}
+  {%- set lo, hi = K.RENTANG[name] -%}
+  <div class="field{% if err %} has-error{% endif %}">
+    <label for="{{ name }}">{{ label }} <span class="unit">{{ lo }}–{{ hi }} {{ unit }}</span></label>
+    <div class="dial" data-min="{{ lo }}" data-max="{{ hi }}" data-start="{{ start }}" data-step="{{ step }}">
+      <button class="dial-btn" type="button" data-dir="-1" aria-label="Kurangi {{ label|lower }}" aria-controls="{{ name }}" hidden>{{ icon("minus") }}</button>
+      <input id="{{ name }}" name="{{ name }}" type="text" inputmode="numeric" autocomplete="off" required
+             value="{{ values[name] }}"{% if err %} aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}{% if focus %} autofocus{% endif %}>
+      <button class="dial-btn" type="button" data-dir="1" aria-label="Tambah {{ label|lower }}" aria-controls="{{ name }}" hidden>{{ icon("plus") }}</button>
+    </div>
+    {%- if err %}
+    <p id="{{ name }}-error" class="field-error">{{ err }}</p>
+    {%- endif %}
+  </div>
+{%- endmacro %}
+
+{% macro choices(name, legend, options) -%}
+  {%- set err = errors.get(name) -%}
+  {%- set current = values[name] or "bebas" -%}
+  <fieldset class="choices{% if err %} has-error{% endif %}"{% if err %} aria-describedby="{{ name }}-error"{% endif %}>
+    <legend>{{ legend }}</legend>
+    <div class="choice-grid">
+      {%- for key, text, hint in options %}
+      <label class="choice">
+        <input type="radio" name="{{ name }}" value="{{ key }}"{% if key == current %} checked{% endif %}>
+        <span class="choice-text">{{ text }}{% if hint %}<span class="choice-hint">{{ hint }}</span>{% endif %}</span>
+      </label>
+      {%- endfor %}
+    </div>
+    {%- if err %}
+    <p id="{{ name }}-error" class="field-error">{{ err }}</p>
+    {%- endif %}
+  </fieldset>
+{%- endmacro %}
+
+{#- Tanpa hasil, halaman hanya berisi formulir: pakai kolom tunggal yang ditengahkan. -#}
+{% block page_class %}{% if not needs %}page-form{% endif %}{% endblock %}
+
+{% block content %}
+{#- Hasil ditulis sebelum formulir supaya urutan baca, urutan Tab, dan tampilan ponsel sama.
+    Di layar lebar, CSS grid menaruh formulir di kolom kiri. -#}
+{% set tilts = [-0.9, 0.6, -0.4, 0.8, -0.6, 0.4, -0.8, 0.7, -0.5, 0.9] %}
+<div class="search-layout{% if needs %} has-results{% endif %}">
+  {% if needs %}
+  <section class="results" aria-labelledby="judul-hasil">
+    {% set total = result.matches|length %}
+    <header class="results-head">
+      <h1 id="judul-hasil" tabindex="-1">{{ total|angka }} permainan cocok</h1>
+      <p class="needs-summary">{{ summary(needs) }} <a class="edit-link" href="#judul-form">Ubah pencarian</a></p>
+      {% if result.maybe_count %}
+      <p class="maybe-note">{{ result.maybe_count|angka }} permainan lain mungkin cocok, tetapi data jumlah pemain, usia, atau durasinya belum tersedia.</p>
+      {% endif %}
+    </header>
+
+    {% if used_titles %}
+    <div class="used-bar">
+      <p class="used-label">{{ icon("dipakai") }} Disembunyikan karena sedang dipakai:</p>
+      <ul class="used-list">
+        {% for gid, title in used_titles %}
+        <li><span class="used-title">{{ title }}</span> <a class="btn-link" data-swap="batal" data-title="{{ title }}" href="/?{{ without_used(needs, gid) }}#judul-hasil">Batalkan<span class="visually-hidden"> untuk {{ title }}</span></a></li>
+        {% endfor %}
+      </ul>
+      <a class="btn-link" data-swap="semua" href="/?{{ query(needs, dipakai=()) }}#judul-hasil">Tampilkan semua</a>
+    </div>
+    {% endif %}
+
+    {% if cards %}
+    <ol class="cards">
+      {% for m in cards %}
+      {% set g = m.game %}
+      <li class="card" data-id="{{ g.id }}" style="--tilt: {{ tilts[loop.index0 % 10] }}deg">
+        <span class="rank" aria-hidden="true">{{ loop.index }}</span>
+        <div class="card-top">
+          {{ thumb(g, vt=true) }}
+          <div class="card-head">
+            <h2 style="view-transition-name: judul-{{ g.id }}" class="card-title"><a href="/game/{{ g.id }}?{{ query(needs) }}">{{ g.title }}</a></h2>
+            {{ facts(g) }}
+          </div>
+        </div>
+        <p class="card-reason">{{ m.reason }}</p>
+        <div class="card-foot">
+          {% if shelf.get(g.id) %}<span class="card-shelf">{{ icon("rak") }}Rak {{ shelf[g.id] }}</span>{% endif %}
+          <a class="card-used" data-swap="pakai" data-title="{{ g.title }}" href="/?{{ with_used(needs, g.id) }}#judul-hasil">Sedang dipakai<span class="visually-hidden">: {{ g.title }}</span>{{ icon("dipakai") }}</a>
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+    {% if total > cards|length %}
+    <p class="more-note">Menampilkan {{ cards|length }} teratas dari {{ total|angka }} permainan yang cocok.</p>
+    {% endif %}
+    {% else %}
+    <div class="empty">
+      <p class="empty-cause">{{ cause[1] }}</p>
+      {% if suggestions %}
+      <h2 class="empty-title">Coba longgarkan</h2>
+      <ul class="suggestions">
+        {% for s in suggestions %}
+        <li class="suggestion">
+          <a href="/?{{ query(needs, **s.changes) }}#judul-hasil">{{ s.text }}</a>
+          <span class="suggestion-count">{{ icon("panah") }}<strong>{{ s.count|angka }}</strong> permainan</span>
+        </li>
+        {% endfor %}
+      </ul>
+      <p class="hint">Jumlah pemain dan usia tidak diubah karena itu fakta tentang kelompok kalian.</p>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {{ why_form(needs) }}
+  </section>
+  {% endif %}
+
+  <section class="search-panel" aria-labelledby="judul-form">
+    {% if needs %}
+    <h2 id="judul-form" class="panel-title">Kelompok kalian</h2>
+    {% else %}
+    <h1 id="judul-form" class="panel-title">Kelompok kalian</h1>
+    {% endif %}
+    {% if not needs and not errors %}
+    <p class="panel-intro">Isi kebutuhan kelompokmu. Asobō hanya menampilkan permainan di rak yang muat untuk kalian, lalu mengurutkannya menurut rating komunitas.</p>
+    {% endif %}
+    {% if errors %}
+    <p class="form-alert" role="alert">{{ icon("silang") }} Periksa lagi isian yang ditandai.</p>
+    {% endif %}
+    {% set first_error = ["pemain", "usia", "menit"]|select("in", errors)|first %}
+    <form class="setup" action="/#judul-hasil" method="get" novalidate>
+      <div class="number-fields">
+        {{ field("pemain", "Jumlah pemain", "orang", first_error == "pemain", start=4) }}
+        {{ field("usia", "Usia pemain termuda", "tahun", first_error == "usia", start=10) }}
+        {{ field("menit", "Waktu tersedia", "menit", first_error == "menit", start=45, step=5) }}
+      </div>
+      {{ choices("cara", "Cara bermain", pilihan.cara) }}
+      {{ choices("suasana", "Suasana", pilihan.suasana) }}
+      {% if needs and needs.dipakai %}
+      <input type="hidden" name="dipakai" value="{{ needs.dipakai|join(',') }}">
+      {% elif not needs and values.dipakai and "dipakai" not in errors %}
+      <input type="hidden" name="dipakai" value="{{ values.dipakai }}">
+      {% endif %}
+      {% if errors.dipakai %}
+      <p class="field-error">{{ errors.dipakai }} Kirim ulang formulir untuk mengosongkan daftar itu.</p>
+      {% endif %}
+      <button class="btn btn-primary" type="submit">Cari permainan</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

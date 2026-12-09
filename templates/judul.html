@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_macros.html" import why_form %}
+
+{% block title %}Cari judul — Asobō{% endblock %}
+
+{% block page_class %}page-narrow{% endblock %}
+
+{% block content %}
+<div class="narrow">
+  <nav class="detail-nav" aria-label="Navigasi">
+    {% if needs %}
+    <a href="/?{{ query(needs) }}" class="back">Kembali ke hasil</a>
+    {% else %}
+    <a href="/" class="back">Cari permainan</a>
+    {% endif %}
+  </nav>
+  <h1 class="page-title">Cari judul</h1>
+  <p class="hint">Buka sebuah judul untuk melihat syarat mana yang terpenuhi dan mana yang tidak.</p>
+  {{ why_form(needs, q) }}
+
+  {% if message %}
+  <p class="search-message">{{ message }}</p>
+  {% endif %}
+
+  {% if hits %}
+  <ul class="title-hits">
+    {% for g in hits %}
+    <li>
+      <a href="/game/{{ g.id }}{% if needs %}?{{ query(needs) }}{% endif %}">{{ g.title }}</a>
+      <span class="year">{{ g.year_text }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</div>
+{% endblock %}

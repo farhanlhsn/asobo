@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, thumb, facts %}
+
+{% block title %}{{ game.title }} — Asobō{% endblock %}
+
+{% macro list_or_empty(items) -%}
+  {%- if items %}{{ items|join(", ") }}{% else %}Belum tersedia{% endif -%}
+{%- endmacro %}
+
+{% macro alt_item(a, needs, with_comparison=false) -%}
+  <li class="mini-card">
+    {{ thumb(a.game, 48) }}
+    <div>
+      <a class="mini-title" href="/game/{{ a.game.id }}?{{ query(needs) }}">{{ a.game.title }}</a>
+      <p class="mini-reason">
+        {%- if with_comparison and a.comparison %}<strong>{{ a.comparison }}</strong>, {% endif -%}
+        sama-sama {{ a.shared|join(", ") }}
+      </p>
+    </div>
+  </li>
+{%- endmacro %}
+
+{% block page_class %}page-narrow{% endblock %}
+
+{% block content %}
+<article class="detail">
+  <nav class="detail-nav" aria-label="Navigasi">
+    {% if needs %}
+    <a href="/?{{ query(needs) }}" class="back">Kembali ke hasil</a>
+    {% else %}
+    <a href="/" class="back">Cari permainan</a>
+    {% endif %}
+  </nav>
+
+  <header class="rule-card">
+    {{ thumb(game, 64, vt=true) }}
+    <div class="rule-head">
+      <h1 style="view-transition-name: judul-{{ game.id }}">{{ game.title }}</h1>
+      <p class="detail-sub">{{ game.year_text }}{% if game.average %} · <span class="rule-rating">{{ game.average|angka(2) }}</span>/10{% endif %}</p>
+      {{ facts(game) }}
+      {% if not in_scope and scope == "koleksi kafe" %}
+      <p class="badge-out">Tidak ada di koleksi kafe</p>
+      {% elif shelf %}
+      <p class="card-shelf">{{ icon("rak") }}Rak {{ shelf }}</p>
+      {% endif %}
+    </div>
+  </header>
+
+  {% if needs %}
+  <section class="match" aria-labelledby="judul-cocok">
+    <h2 id="judul-cocok">Kecocokan dengan pencarianmu</h2>
+    <p class="match-conclusion">{{ explanation.conclusion }}</p>
+    <table class="match-table">
+      <thead>
+        <tr><th scope="col">Syarat</th><th scope="col">Game ini</th><th scope="col">Pencarianmu</th><th scope="col">Status</th></tr>
+      </thead>
+      <tbody>
+        {% for r in explanation.rows %}
+        {% set cls = {"Terpenuhi": "ok", "Tidak terpenuhi": "no", "Belum diketahui": "unknown"}.get(r.status, "info") %}
+        {% set ic = {"ok": "cek", "no": "silang", "unknown": "tanya"}.get(cls) %}
+        <tr class="row-{{ cls }}">
+          <th scope="row">{{ r.syarat }}</th>
+          <td data-label="Game ini">{{ r.nilai_game }}</td>
+          <td data-label="Pencarianmu">{{ r.nilai_cari }}</td>
+          <td data-label="Status"><span class="stamp stamp-{{ cls }}">{% if ic %}{{ icon(ic) }}{% endif %}{{ r.status }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="alts" aria-labelledby="judul-alt">
+    <h2 id="judul-alt">Kalau sedang dipakai, coba juga</h2>
+    {% if alts %}
+    <ul class="mini-list">
+      {% for a in alts %}{{ alt_item(a, needs) }}{% endfor %}
+    </ul>
+    {% else %}
+    <p class="hint">Belum ada permainan lain yang mirip dan memenuhi pencarianmu.</p>
+    {% endif %}
+  </section>
+
+  {% if critiques or kritik %}
+  <section class="critique" aria-labelledby="judul-kritik">
+    <h2 id="judul-kritik" tabindex="-1">Mirip {{ game.title }}, tetapi…</h2>
+    <ul class="critique-options">
+      {% for key, label in critiques %}
+      <li><a class="crit-tile{% if key == kritik %} is-active{% endif %}" href="/game/{{ game.id }}?{{ query(needs) }}&amp;kritik={{ key }}#judul-kritik"{% if key == kritik %} aria-current="true"{% endif %}>{{ label }}</a></li>
+      {% endfor %}
+    </ul>
+    {% if kritik %}
+    <div class="critique-results">
+      <h3>Hasil kritik: {{ K.KRITIK[kritik].label }}</h3>
+      {% if critique_results %}
+      <ul class="mini-list dealt">
+        {% for a in critique_results %}{{ alt_item(a, needs, true) }}{% endfor %}
+      </ul>
+      {% else %}
+      <p class="hint">Tidak ada permainan yang memenuhi kritik ini dan pencarianmu.</p>
+      {% endif %}
+    </div>
+    {% endif %}
+  </section>
+  {% endif %}
+  {% endif %}
+
+  <section class="about-game" aria-labelledby="judul-tentang">
+    <h2 id="judul-tentang">Tentang permainan</h2>
+    <dl class="facts">
+      <dt>Rating</dt>
+      {% if game.average %}
+      <dd>{{ game.average|angka(2) }}/10{% if game.users_rated %} dari {{ game.users_rated|angka }} penilai{% endif %} <span class="source">(data katalog BoardGameGeek, Januari 2022)</span></dd>
+      {% else %}
+      <dd>Belum tersedia</dd>
+      {% endif %}
+      <dt>Tahun terbit</dt>
+      <dd>{{ game.year_text }}</dd>
+      <dt>Jumlah pemain</dt>
+      <dd>{{ game.players_text }}</dd>
+      <dt>Durasi</dt>
+      <dd>{{ game.duration_text }}
+        {%- if game.duration_inverted %}
+        <span class="source">Katalog mencatat minimum {{ game.minplaytime }} dan maksimum {{ game.maxplaytime }} menit (terbalik). Asobō memakai {{ game.dur_max }} menit sebagai durasi maksimum.</span>
+        {%- endif %}</dd>
+      <dt>Usia minimum</dt>
+      <dd>{{ game.age_text }}</dd>
+      <dt>Kategori</dt>
+      <dd>{{ list_or_empty(game.categories) }}</dd>
+      <dt>Mekanik</dt>
+      <dd>{{ list_or_empty(game.mechanics) }}</dd>
+      <dt>Desainer</dt>
+      <dd>{{ list_or_empty(game.designers) }}</dd>
+      <dt>Penerbit</dt>
+      <dd>{{ list_or_empty(game.publishers[:5]) }}{% if game.publishers|length > 5 %}, dan {{ game.publishers|length - 5 }} lainnya{% endif %}</dd>
+      {% if about.koleksi %}
+      <dt>Label rak kafe</dt>
+      <dd>{{ shelf or "Belum tersedia" }}</dd>
+      {% endif %}
+      <dt>Sumber</dt>
+      <dd>{% if game.url %}<a href="{{ game.url }}" rel="noopener">Lihat di BoardGameGeek</a>{% else %}Belum tersedia{% endif %}</dd>
+    </dl>
+    <h3 class="desc-title">Deskripsi</h3>
+    {% if game.description %}
+    <p class="description" lang="en">{{ game.description }}</p>
+    {% else %}
+    <p class="description">Belum tersedia</p>
+    {% endif %}
+  </section>
+</article>
+{% endblock %}

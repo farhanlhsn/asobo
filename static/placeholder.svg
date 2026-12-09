@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Gambar belum tersedia">
+  <rect width="64" height="64" fill="#e8e4da"/>
+  <g fill="none" stroke="#a59f91" stroke-width="2" stroke-linejoin="round">
+    <rect x="16" y="22" width="32" height="24" rx="2"/>
+    <path d="M14 22h36v-5H14z"/>
+  </g>
+  <g fill="#a59f91">
+    <circle cx="26" cy="30" r="2"/>
+    <circle cx="32" cy="34" r="2"/>
+    <circle cx="38" cy="38" r="2"/>
+  </g>
+</svg>

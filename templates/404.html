@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, why_form %}
+
+{% block title %}Tidak ditemukan — Asobō{% endblock %}
+
+{% block page_class %}page-narrow{% endblock %}
+
+{% block content %}
+<div class="lost">
+  {#- Ilustrasi: kartu ditarik dari tempatnya di meja, menyisakan bekas garis putus-putus. -#}
+  <div class="lost-scene" aria-hidden="true">
+    <div class="lost-slot"></div>
+    <div class="lost-card">
+      <span class="lost-corner">?</span>
+      <span class="lost-num">404</span>
+      <span class="lost-foot">{{ icon("rak") }}Tidak ada di rak</span>
+    </div>
+  </div>
+  <div class="lost-copy">
+    <h1 class="page-title">Halaman tidak ditemukan</h1>
+    <p class="lost-lead">Kartu ini tidak ada di dek. Permainan atau halaman yang kamu buka tidak ada, mungkin tautannya salah ketik atau ID permainannya tidak dikenal.</p>
+    <a class="btn btn-primary" href="/">Cari permainan</a>
+    {{ why_form(none, label="Atau langsung cari judulnya") }}
+  </div>
+</div>
+{% endblock %}
