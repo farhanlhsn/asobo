@@ -19,4 +19,4 @@ RUN useradd --system --uid 10001 asobo && chown -R asobo /app
 USER asobo
 
 EXPOSE 8000
-CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "2", "--preload", "--access-logfile", "-", "app:create_app()"]
+CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "2", "--preload", "--forwarded-allow-ips=*", "--access-logfile", "-", "app:create_app()"]

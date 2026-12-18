@@ -2,6 +2,7 @@
 {% from "_macros.html" import icon, thumb, facts %}
 
 {% block title %}{{ game.title }} — Asobō{% endblock %}
+{% block description %}{{ game.title }}: {{ game.players_text }}, {{ game.duration_text }}, {{ game.age_text }}. Lihat kenapa cocok untuk mejamu dan alternatif serupa di Asobō.{% endblock %}
 
 {% macro list_or_empty(items) -%}
   {%- if items %}{{ items|join(", ") }}{% else %}Belum tersedia{% endif -%}
